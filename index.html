@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>10-Account Portfolio Tracker</title>
+    <title>Portfolio Tracker — Dec 1 Restart</title>
     
     <!-- Firebase Core and Realtime Database SDKs -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,10 +34,10 @@
             --green-border: #285732;
             --red-border: #6b282e;
             
-            /* High-contrast bright color updates */
-            --green-text: #00e676; /* Vivid high-contrast neon green */
-            --red-text: #ff1744;   /* Vivid high-contrast neon red */
-            --purple-text: #ff3399; /* Vibrant magenta for MFFU */
+            --green-text: #00e676;
+            --red-text: #ff1744;
+            --purple-text: #ff3399;
+            --gold-text: #ffd700;
             
             --green-bar: rgba(0, 230, 118, 0.4);
             --red-bar: rgba(255, 23, 68, 0.4);
@@ -60,12 +60,53 @@
         }
         header {
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
-        h1 { text-align: center; color: var(--white-text); margin-bottom: 5px; font-size: 20px; }
+        h1 { text-align: center; color: #fff; margin-bottom: 4px; font-size: 20px; }
         h2 { margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px; }
         h3 { text-align: center; color: var(--text-color); margin-top: 30px; margin-bottom: -5px; font-weight: 500;}
-        p.subtitle { text-align: center; font-style: italic; margin-top: 0; color: var(--subtle-text); font-size: 11px; }
+        p.subtitle { text-align: center; font-style: italic; margin-top: 0; margin-bottom: 12px; color: var(--subtle-text); font-size: 11px; }
+
+        /* Phase 1 Focus Loadout Strip */
+        .focus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .focus-card {
+            background-color: var(--card-bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--link-color);
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+        .focus-card.active-l1 { border-left-color: #00e5ff; }
+        .focus-card.parked-l3 { border-left-color: var(--subtle-text); opacity: 0.9; }
+        .focus-card.milestone-card { border-left-color: var(--gold-text); }
+        .focus-card.total-card { border-left-color: var(--green-text); }
+
+        .focus-title {
+            font-size: 10px;
+            color: var(--subtle-text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .focus-main {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 4px 0 3px 0;
+            color: var(--text-color);
+        }
+        .focus-sub {
+            font-size: 11px;
+            color: var(--subtle-text);
+            line-height: 1.4;
+        }
 
         /* Compact Controls Layout */
         .controls-grid {
@@ -73,6 +114,7 @@
             flex-wrap: wrap;
             gap: 15px;
             margin-bottom: 15px;
+            align-items: flex-end;
         }
 
         .config-group {
@@ -92,6 +134,7 @@
         .pill-container {
             display: flex;
             gap: 4px;
+            flex-wrap: wrap;
         }
 
         .pill-btn {
@@ -118,12 +161,27 @@
             box-shadow: 0 0 5px rgba(88, 166, 255, 0.3);
         }
 
+        .reset-btn {
+            background-color: rgba(255, 23, 68, 0.12);
+            color: var(--red-text);
+            border: 1px solid rgba(255, 23, 68, 0.35);
+            padding: 4px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 10px;
+            transition: all 0.2s ease;
+        }
+        .reset-btn:hover {
+            background-color: rgba(255, 23, 68, 0.25);
+        }
+
         /* Compact, Narrow Keynotes Summaries */
         .summary-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            max-width: 760px; /* Prevents stretching wide on desktop */
+            max-width: 760px;
             margin-bottom: 15px;
         }
 
@@ -272,7 +330,7 @@
             border: 1px solid var(--border-color);
             border-radius: 4px;
             padding: 4px 6px;
-            width: 80px;
+            width: 82px;
             text-align: right;
             font-family: inherit;
             font-size: 12px;
@@ -301,56 +359,46 @@
             border: 1px solid transparent;
         }
 
-        /* Lucid L1-2: Bright Cyan */
-        .badge-l12 {
-            background-color: rgba(0, 191, 255, 0.15);
+        .badge-l1 {
+            background-color: rgba(0, 229, 255, 0.15);
             color: #00e5ff;
+            border-color: rgba(0, 229, 255, 0.35);
+        }
+        .badge-l2 {
+            background-color: rgba(0, 191, 255, 0.15);
+            color: #38bdf8;
             border-color: rgba(0, 191, 255, 0.3);
         }
-
-        /* Lucid L3: Violet/Purple */
         .badge-l3 {
             background-color: rgba(186, 85, 211, 0.15);
             color: #df73ff;
             border-color: rgba(186, 85, 211, 0.3);
         }
-
-        /* Lucid L4-5: Sky Blue */
         .badge-l45 {
             background-color: rgba(59, 130, 246, 0.15);
             color: #60a5fa;
             border-color: rgba(59, 130, 246, 0.3);
         }
-
-        /* Tradeify T1-4: Emerald/Green */
         .badge-t14 {
             background-color: rgba(0, 230, 118, 0.12);
             color: #00e676;
             border-color: rgba(0, 230, 118, 0.25);
         }
-
-        /* Alpha A1: Warm Gold */
         .badge-a1 {
             background-color: rgba(255, 215, 0, 0.12);
             color: #ffd700;
             border-color: rgba(255, 215, 0, 0.25);
         }
-
-        /* Alpha A2: Amber Orange */
         .badge-a2 {
             background-color: rgba(255, 127, 80, 0.15);
             color: #ff7f50;
             border-color: rgba(255, 127, 80, 0.3);
         }
-
-        /* Alpha A3: Rose Pink */
         .badge-a3 {
             background-color: rgba(255, 20, 147, 0.15);
             color: #ff69b4;
             border-color: rgba(255, 20, 147, 0.3);
         }
-
-        /* MyFundedFutures M1-3: Magenta Pink */
         .badge-mff {
             background-color: rgba(255, 0, 128, 0.15);
             color: var(--purple-text);
@@ -362,11 +410,11 @@
         .text-neutral { color: var(--subtle-text); }
         .text-extracted { color: var(--green-text); font-weight: bold; }
 
-        /* Reference Collapsible Section Rules */
+        /* Collapsible Section Rules */
         .collapsible-section { 
             border: 1px solid var(--border-color); 
             border-radius: 8px; 
-            margin-bottom: 20px; 
+            margin-bottom: 16px; 
             background-color: var(--card-bg); 
             overflow: hidden; 
         }
@@ -431,118 +479,85 @@
             overflow: visible !important;
         }
 
-        /* --- MOBILE HIGH-DENSITY OPTIMIZATIONS --- */
         @media (max-width: 768px) {
-            body {
-                padding: 6px;
-            }
-
-            header {
-                margin-bottom: 10px;
-            }
-
-            h1 {
-                font-size: 16px;
-            }
-
-            p.subtitle {
-                font-size: 10px;
-            }
-
-            .controls-grid {
-                gap: 8px;
-                margin-bottom: 12px;
-            }
-
-            .summary-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-                margin-bottom: 12px;
-                max-width: 100%;
-            }
-
-            .pill-btn {
-                padding: 3px 6px;
-                font-size: 9px;
-            }
-
-            .financial-summary {
-                padding: 8px 10px;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 8px;
-                margin-bottom: 12px;
-            }
-
-            .stat-card {
-                padding: 8px;
-                border-left-width: 3px;
-            }
-
-            .stat-label {
-                font-size: 9px;
-            }
-
-            .stat-value {
-                font-size: 15px;
-            }
-
-            /* Table compression and scrolling */
-            table {
-                min-width: 680px;
-            }
-
-            th, td {
-                padding: 6px 5px;
-                font-size: 10.5px;
-            }
-
-            .outcome-input {
-                width: 58px;
-                padding: 3px 4px;
-                font-size: 11px;
-            }
-
-            .badge {
-                font-size: 8px;
-                padding: 1px 3px;
-                margin-bottom: 1px;
-            }
-
-            .guide-box {
-                padding: 8px 10px;
-                font-size: 10px;
-            }
-
-            .guide-box h3 {
-                font-size: 11px;
-                margin: 10px 0 4px 0;
-            }
-
-            .collapsible-content-inner {
-                padding: 15px 10px;
-            }
-            .collapsible-header {
-                padding: 10px 15px;
-            }
-            .collapsible-header h2 {
-                font-size: 11px;
-            }
+            body { padding: 6px; }
+            header { margin-bottom: 8px; }
+            h1 { font-size: 16px; }
+            p.subtitle { font-size: 10px; }
+            .focus-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+            .focus-card { padding: 8px 9px; }
+            .focus-main { font-size: 13px; }
+            .focus-sub { font-size: 9.5px; }
+            .controls-grid { gap: 8px; margin-bottom: 12px; }
+            .summary-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; max-width: 100%; }
+            .pill-btn, .reset-btn { padding: 3px 6px; font-size: 9px; }
+            .financial-summary { padding: 8px 10px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+            .stat-card { padding: 8px; border-left-width: 3px; }
+            .stat-label { font-size: 9px; }
+            .stat-value { font-size: 15px; }
+            table { min-width: 680px; }
+            th, td { padding: 6px 5px; font-size: 10.5px; }
+            .outcome-input { width: 58px; padding: 3px 4px; font-size: 11px; }
+            .badge { font-size: 8px; padding: 1px 3px; margin-bottom: 1px; }
+            .guide-box { padding: 8px 10px; font-size: 10px; }
+            .guide-box h3 { font-size: 11px; margin: 10px 0 4px 0; }
+            .collapsible-content-inner { padding: 15px 10px; }
+            .collapsible-header { padding: 10px 15px; }
+            .collapsible-header h2 { font-size: 11px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>10-Account Portfolio Tracker</h1>
+            <h1>Portfolio Tracker — Dec 1 Restart</h1>
+            <p class="subtitle">Phase 1 Focus: Pass Lucid 1 &amp; Extract First $2,000 Payout Before Expanding</p>
         </header>
+
+        <!-- Phase 1 Live Loadout Status Strip -->
+        <div class="focus-grid">
+            <div class="focus-card active-l1">
+                <div class="focus-title">
+                    <span>Focus: Lucid 1 (50K)</span>
+                    <span id="l1-stage-tag" class="badge badge-l1">EVAL</span>
+                </div>
+                <div class="focus-main" id="l1-live-bal">$49,584</div>
+                <div class="focus-sub" id="l1-live-meta">MLL: $48,207 • Buffer: $1,377</div>
+            </div>
+
+            <div class="focus-card parked-l3">
+                <div class="focus-title">
+                    <span>Reserve: Lucid 3 (50K)</span>
+                    <span id="l3-stage-tag" class="badge badge-l3">PARKED</span>
+                </div>
+                <div class="focus-main" id="l3-live-bal">$49,053</div>
+                <div class="focus-sub" id="l3-live-meta">MLL: $48,317 • Buffer: $736</div>
+            </div>
+
+            <div class="focus-card milestone-card">
+                <div class="focus-title">
+                    <span>Phase 1 Target Dates</span>
+                    <span style="color: var(--gold-text);">1-BY-1</span>
+                </div>
+                <div class="focus-main" id="p1-dates-main">Pass: — • Payout: —</div>
+                <div class="focus-sub" id="p1-dates-sub">Target: $53,000 Eval → $54,000 Funded ($2k)</div>
+            </div>
+
+            <div class="focus-card total-card">
+                <div class="focus-title">
+                    <span>Projected Roadmap Total</span>
+                    <span style="color: var(--green-text);">SIM</span>
+                </div>
+                <div class="focus-main" id="hero-total-cash" style="color: var(--green-text);">$0</div>
+                <div class="focus-sub" id="hero-total-sub">Unlocked after L1 1st Payout</div>
+            </div>
+        </div>
 
         <!-- Collapsible Configuration Section -->
         <div class="collapsible-section" id="portfolio-config-section">
             <div class="collapsible-header" onclick="toggleSection('portfolio-config-section')">
-                <h2>Configuration & Strategy Parameters</h2>
+                <h2>Configuration &amp; Strategy Parameters</h2>
                 <button class="collapsible-toggle-btn" id="portfolio-config-section-btn">+</button>
             </div>
             
@@ -575,7 +590,22 @@
                     <!-- Config Settings Row -->
                     <div class="controls-grid">
                         <div class="config-group">
-                            <div class="config-label">Lucid L4 & L5 Size</div>
+                            <div class="config-label">1x Daily Win Pace (50K)</div>
+                            <div class="pill-container">
+                                <button id="pace-285-btn" class="pill-btn" onclick="updatePace(285)">$285 (12W Pace)</button>
+                                <button id="pace-300-btn" class="pill-btn" onclick="updatePace(300)">$300</button>
+                                <button id="pace-400-btn" class="pill-btn" onclick="updatePace(400)">$400 (4 MNQ)</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
+                            <div class="config-label">Expansion Trigger</div>
+                            <div class="pill-container">
+                                <button id="exp-payout-btn" class="pill-btn" onclick="updateExpandTiming('on_payout')">After L1 1st Payout</button>
+                                <button id="exp-pass-btn" class="pill-btn" onclick="updateExpandTiming('on_pass')">After L1 Eval Pass</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
+                            <div class="config-label">Lucid L4 &amp; L5 Size</div>
                             <div class="pill-container">
                                 <button id="lucid-50-btn" class="pill-btn" onclick="updateConfig('lucid', 50)">50K</button>
                                 <button id="lucid-150-btn" class="pill-btn" onclick="updateConfig('lucid', 150)">150K</button>
@@ -595,16 +625,19 @@
                                 <button id="alpha-with-t14-btn" class="pill-btn" onclick="updateAlphaTiming('with_t14')">Buy A1 with T1-4</button>
                             </div>
                         </div>
+                        <div class="config-group">
+                            <div class="config-label">Data</div>
+                            <button class="reset-btn" onclick="resetAllOutcomes()">Reset Logged Days</button>
+                        </div>
                     </div>
 
                     <!-- Symmetrical Keynote Parameters Grid -->
                     <div class="summary-grid">
-                        <!-- Daily Targets Box -->
                         <div class="financial-summary">
                             <div class="summary-title">Daily Targets per Account (MNQ)</div>
                             <div class="summary-row">
                                 <span>Lucid 1, 2, 3 (50K):</span>
-                                <span class="val-win">$400/day (4 MNQ)</span>
+                                <span class="val-win" id="target-l13-val">$400/day (4 MNQ)</span>
                             </div>
                             <div class="summary-row">
                                 <span>Lucid 4, 5 (<span id="target-l-size">150K</span>):</span>
@@ -634,12 +667,15 @@
                             </div>
                         </div>
 
-                        <!-- Maximum Loss & Safety Runways Box -->
                         <div class="financial-summary">
-                            <div class="summary-title">Max Loss & Safety Runways</div>
+                            <div class="summary-title">Current Loadout &amp; Safety Runways</div>
                             <div class="summary-row">
-                                <span>Lucid 1, 2, 3 (50K):</span>
-                                <span>MLL: $2,000 <span style="color:var(--red-text);font-weight:bold;">(20.0 Losses)</span></span>
+                                <span>Lucid 1 (Active Focus):</span>
+                                <span>Bal $49,584 <span style="color:#00e5ff;font-weight:bold;">(Buf $1,377)</span></span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Lucid 3 (Parked Backup):</span>
+                                <span>Bal $49,053 <span style="color:#df73ff;font-weight:bold;">(Buf $736)</span></span>
                             </div>
                             <div class="summary-row">
                                 <span>Lucid 4, 5 (<span id="drawdown-l-size">150K</span>):</span>
@@ -672,49 +708,20 @@
 
                     <!-- Strategy Guide & Explanation Box -->
                     <div class="guide-box">
-                        <h3>Strategy Guide & Risk Parameters</h3>
+                        <h3>Dec 1 Restart Blueprint (1 Account First → Payout → Expand)</h3>
                         <ul>
-                            <li><strong>Accelerated 2-Account Start:</strong> Starting with 2 Lucid evaluations on Day 1 drastically collapses your timeline. Once Lucid 1 & 2 pass, the remaining Lucid fleet (L3, L4, L5) can be activated simultaneously on Day 9, cutting weeks off your roadmap.</li>
-                            <li><strong>MFFU 1-3 Purchase Timing:</strong> Buy your 3 MFFU accounts on Day 53 (approx September 17), directly replacing the retired Lucid L4 & L5. This perfectly offsets the drop-off in active account leverage.</li>
-                            <li><strong>The 1-Win-Per-Day Rule:</strong> This strategy is designed around making exactly 1 successful winning day (achieving your daily targets via a 1:4 Risk-to-Reward ratio) and immediately stopping. This dramatically reduces market exposure and keeps your emotions locked in.</li>
-                            <li><strong>Symmetrical Copier Multipliers:</strong> By scaling the Tradeify 150K and Lucid 150K accounts to exactly **$200 risk (8 MNQ contracts)**, your trade copier has only two simple settings: **1.0x** for your 50K accounts (Lucid 50K, Alpha, and MFFU), and **2.0x** for all 150K accounts. This eliminates manual sizing mistakes.</li>
-                            <li><strong>Why the Payout Cycles Differ in Length:</strong>
-                                <ul>
-                                    <li><strong>Lucid 150K (L4 & L5) takes 8 days:</strong> You need $6,000 of profit to request the maximum $3,000 payout. At your safe $800/day daily profit target, this takes exactly 8 trading days ($800 × 8 = $6,400).</li>
-                                    <li><strong>Tradeify 150K (T1–T4) takes 13 days:</strong> Tradeify has a much larger maximum payout cap of $5,000, requiring $10,000 of profit. At your safe $800/day target, this takes exactly 13 trading days ($800 × 13 = $10,400) to safely unlock the full payout without increasing your trade size.</li>
-                                </ul>
-                            </li>
-                            <li><strong>22.5-Loss Safety Net:</strong> On both Lucid 150K and Tradeify 150K, your maximum trailing drawdown is $4,500. Risking $200 per trade gives you exactly **22.5 consecutive losing trades of safety room**—the absolute sweet spot for professional capital extraction.</li>
+                            <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Start Tuesday, Dec 1 trading <em>only</em> <strong>Lucid 1</strong> (Bal: $49,584, MLL: $48,207, Buffer: $1,377). Keep <strong>Lucid 3</strong> ($49,053, Buffer: $736) completely parked on the sidelines so a rough session cannot damage both accounts.</li>
+                            <li><strong>Pass &amp; First Payout Target:</strong> Hit <strong>$53,000</strong> (+$3,416 from here) while keeping single-day profit ≤ 40% of total eval profit. Once funded at $50,000, build profit to <strong>$54,000 (+$4,000)</strong> over at least 5 qualifying days (≥ $150/day) and request the max <strong>$2,000 payout</strong>. That leaves $52,000 in L1 with MLL locked at $50,100 ($1,900 room).</li>
+                            <li><strong>Phase 2 — Funded Expansion:</strong> Immediately after L1's 1st payout hits, use that $2,000 house money to unpark <strong>Lucid 3</strong>, buy <strong>Lucid 2 (50K)</strong>, and buy <strong>Lucid 4 &amp; 5</strong>. From there, L4–5 passing unlocks <strong>Tradeify 1–4</strong>, followed by <strong>Alpha 1–3</strong> and <strong>MFFU 1–3</strong>.</li>
+                            <li><strong>The 1-Win-Per-Day Rule:</strong> Aim for 1 clean winning session per day and shut down immediately to protect your buffer and consistency score.</li>
                         </ul>
 
-                        <h3>Exact Multi-Firm Portfolio Blueprint</h3>
+                        <h3>Multi-Firm Rules &amp; Sim Caps</h3>
                         <ul>
-                            <li><strong>Lucid Symmetrical Plan (5 Accounts):</strong>
-                                <ul>
-                                    <li><strong>Objective:</strong> Take exactly **4 payouts** per account, then pause them.</li>
-                                    <li><strong>The Rule:</strong> Do not request a 5th payout on any account. Lucid's rules state: <em>"Traders may take up to 5 payouts from each LucidFlex account after which they will be moved live."</em> To remain in simulated funded status, stop trading each account immediately after its 4th payout. </li>
-                                </ul>
-                            </li>
-                            <li><strong>Tradeify Symmetrical Plan (4 Accounts - 150K Select Flex):</strong>
-                                <ul>
-                                    <li><strong>Objective:</strong> Take exactly **2 payouts** per account, then pause them.</li>
-                                    <li><strong>The Rule:</strong> Tradeify triggers live review at: <strong>3 payouts on a single account</strong> OR <strong>10 total payouts across all accounts</strong>. By stopping each of your 4 accounts after exactly 2 payouts, your portfolio totals **8 payouts**, keeping you safely under both limits.</li>
-                                </ul>
-                            </li>
-                            <li><strong>Alpha Advanced Symmetrical Plan (3 Accounts - 50K Advanced - Temporary Cap):</strong>
-                                <ul>
-                                    <li><strong>Objective:</strong> Run a symmetrical fleet of exactly 3 active funded Alpha Advanced accounts (A1, A2, and A3).</li>
-                                    <li><strong>The Rule (Current Stage):</strong> Alpha Futures triggers a live review after 5 payouts on a single account. To establish your fleet while protecting simulated status, the current plan targets exactly **2 payouts on Alpha 1 ($30,000 total)** and **1 payout on Alpha 2 & 3 ($30,000 total)**, yielding a combined **$60,000 extraction** from Alpha.</li>
-                                </ul>
-                            </li>
-                            <li><strong>MyFundedFutures Symmetrical Plan (3 Accounts - 50K Rapid):</strong>
-                                <ul>
-                                    <li><strong>Objective:</strong> Run a symmetrical fleet of 3 active funded MFFU accounts (M1, M2, and M3). Take a constant payout of **$4,000 per account** ($12,000 total across the fleet) every 10–11 trading days.</li>
-                                    <li><strong>The Safety Rule (Stay in Sim):</strong> Never make more than <strong>$10,000 in a single trading session</strong> on any single account. This prevents being forced to a live account. At your conservative $400/day daily profit target, you are completely safe.</li>
-                                    <li><strong>Loss safety Runway:</strong> Since the MFFU Max Loss trails and locks permanently at $100, we maintain a balance of at least **$2,400** on each account (which is a **23.0 consecutive loss safety runway** at our $100 target risk per trade).</li>
-                                    <li><strong>Payout Cap:</strong> Stop all MFFU payouts at the last cycle before December 31, 2026. The plan will be updated thereafter.</li>
-                                </ul>
-                            </li>
+                            <li><strong>LucidFlex (5 Accounts):</strong> Up to <strong>4 payouts per account</strong>, then retire to keep accounts out of live transition review (Lucid moves Flex accounts to live after payout 5).</li>
+                            <li><strong>Tradeify Select Flex (4 Accounts):</strong> Up to <strong>2 payouts per account</strong> (8 payouts total across the fleet), staying under both the 3-per-account and 10-total-payout live triggers.</li>
+                            <li><strong>Alpha Advanced 50K (3 Accounts):</strong> 2 payouts on A1 ($30,000) and 1 payout each on A2 &amp; A3 ($30,000) for $60,000 total extraction.</li>
+                            <li><strong>MyFundedFutures Rapid (3 Accounts):</strong> Activated when L4–5 retire; steady $4,000/account ($12,000/cycle) withdrawals while keeping at least $2,400 buffer above the $100 lock.</li>
                         </ul>
                     </div>
                 </div>
@@ -726,35 +733,47 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 14%">Date</th>
+                        <th style="width: 13%">Date</th>
                         <th style="width: 12%">Outcome</th>
-                        <th style="width: 20%">Active</th>
-                        <th style="width: 12%">Day P/L</th>
-                        <th style="width: 24%">Milestone / Status</th>
+                        <th style="width: 21%">Active</th>
+                        <th style="width: 11%">Day P/L</th>
+                        <th style="width: 25%">Milestone / Status</th>
                         <th style="width: 10%">Payout</th>
                         <th style="width: 8%">Extracted</th>
                     </tr>
                 </thead>
-                <tbody id="roadmap-table-body">
-                    <!-- Dynamic Rows Rendered by Javascript -->
-                </tbody>
+                <tbody id="roadmap-table-body"></tbody>
             </table>
         </div>
     </div>
 
     <script>
-        const START_DATE = new Date(2026, 6, 6); // July 6, 2026
-        let userOutcomes = {}; // Keyed by day index
-        let futureRowsExpanded = false; // Persistent UI state to keep custom expand settings on reload
-        
-        // Default Config States
+        // Restart Date: Tuesday, December 1, 2026
+        const START_DATE = new Date(2026, 11, 1);
+
+        // Initial Loadout (Dec 1, 2026)
+        const L1_START = { balance: 49584, highEOD: 50207, mll: 48207 };
+        const L3_START = { balance: 49053, highEOD: 50317, mll: 48317 };
+
+        // Major CME Full-Close Holidays
+        const HOLIDAYS = new Set([
+            "2026-12-25", // Christmas Day
+            "2027-01-01", // New Year's Day
+            "2027-03-26"  // Good Friday
+        ]);
+
+        let userOutcomes = {};
+        let futureRowsExpanded = false;
+
         let config = {
+            dailyPace: 400,
+            expandTiming: 'on_payout', // 'on_payout' | 'on_pass'
             lucidSize: 150,
             tradeifySize: 150,
             alphaBuyTiming: 'last'
         };
 
-        // --- FIREBASE CONFIGURATION ---
+        // --- FIREBASE CONFIGURATION (Fresh v2 paths for Dec 1 restart) ---
         const CONFIG = {
             FIREBASE: {
                 apiKey: "AIzaSyCQ4vHqGiv_yRkA0zZaaOU24gxhqBkxnv4",
@@ -767,20 +786,17 @@
             }
         };
 
-        // Initialize Firebase
         if (!firebase.apps.length) {
             firebase.initializeApp(CONFIG.FIREBASE);
         }
         const database = firebase.database();
-        const portfolioConfigRef = database.ref('portfolio_config');
-        const portfolioOutcomesRef = database.ref('portfolio_outcomes');
+        const portfolioConfigRef = database.ref('portfolio_v2_config');
+        const portfolioOutcomesRef = database.ref('portfolio_v2_outcomes');
 
-        // Toggle collapsible sections
         function toggleSection(id) {
             const section = document.getElementById(id);
             const btn = document.getElementById(id + '-btn');
             const isOpen = section.classList.toggle('is-open');
-            
             const content = section.querySelector('.collapsible-content');
             if (isOpen) {
                 content.style.maxHeight = 'none';
@@ -795,40 +811,70 @@
         portfolioConfigRef.on('value', (snapshot) => {
             const data = snapshot.val();
             if (data && typeof data === 'object') {
-                config = data;
-                if (!config.alphaBuyTiming) config.alphaBuyTiming = 'last';
+                config = { ...config, ...data };
                 calculateRoadmap();
             }
         });
 
         portfolioOutcomesRef.on('value', (snapshot) => {
             const data = snapshot.val() || {};
-            // Sanitize values
             for (let key in data) {
-                if (data[key] === 'win') data[key] = 400;
-                else if (data[key] === 'loss') data[key] = -100;
-                else if (data[key] === 'no-trade') data[key] = 0;
-                else if (typeof data[key] === 'string') data[key] = parseFloat(data[key]) || 0;
+                if (typeof data[key] === 'string') data[key] = parseFloat(data[key]) || 0;
             }
             userOutcomes = data;
             calculateRoadmap();
         });
 
+        function updatePace(pace) {
+            config.dailyPace = pace;
+            portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
+
+        function updateExpandTiming(timing) {
+            config.expandTiming = timing;
+            portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
+
         function updateConfig(firm, size) {
             if (firm === 'lucid') config.lucidSize = size;
             if (firm === 'tradeify') config.tradeifySize = size;
             portfolioConfigRef.set(config);
+            calculateRoadmap();
         }
 
         function updateAlphaTiming(timing) {
             config.alphaBuyTiming = timing;
             portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
+
+        function resetAllOutcomes() {
+            if (confirm("Clear all logged daily outcomes and reset back to Dec 1 projections?")) {
+                userOutcomes = {};
+                portfolioOutcomesRef.remove();
+                calculateRoadmap();
+            }
+        }
+
+        function toDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isTradingDay(date) {
+            const dow = date.getDay();
+            if (dow === 0 || dow === 6) return false;
+            return !HOLIDAYS.has(toDateKey(date));
         }
 
         function getNextTradingDay(date) {
             let next = new Date(date);
             next.setDate(next.getDate() + 1);
-            while (next.getDay() === 0 || next.getDay() === 6) { // Skip weekends
+            while (!isTradingDay(next)) {
                 next.setDate(next.getDate() + 1);
             }
             return next;
@@ -840,34 +886,61 @@
             return `${months[date.getMonth()]} ${date.getDate()} (${days[date.getDay()]})`;
         }
 
+        function formatShortDate(date) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            return `${months[date.getMonth()]} ${date.getDate()}`;
+        }
+
+        function updateLucidEOD(acc, isFunded) {
+            if (acc.balance > acc.highEOD) {
+                acc.highEOD = acc.balance;
+            }
+            if (isFunded && acc.payouts > 0) {
+                acc.mll = 50100; // Locked at $50,100 after 1st payout
+            } else {
+                acc.mll = Math.min(50100, acc.highEOD - 2000);
+            }
+        }
+
         function calculateRoadmap() {
+            const pace = config.dailyPace || 400;
+            const paceRatio = pace / 400; // Scales 150K & Phase 2/3 multipliers cleanly
+
             // Update Configuration Buttons UI
+            document.getElementById('pace-285-btn').className = pace === 285 ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('pace-300-btn').className = pace === 300 ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('pace-400-btn').className = pace === 400 ? 'pill-btn active' : 'pill-btn';
+
+            document.getElementById('exp-payout-btn').className = config.expandTiming === 'on_payout' ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('exp-pass-btn').className = config.expandTiming === 'on_pass' ? 'pill-btn active' : 'pill-btn';
+
             document.getElementById('lucid-50-btn').className = config.lucidSize === 50 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('lucid-150-btn').className = config.lucidSize === 150 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('tradeify-50-btn').className = config.tradeifySize === 50 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('tradeify-150-btn').className = config.tradeifySize === 150 ? 'pill-btn active' : 'pill-btn';
 
-            // Update Alpha 1 Timing Buttons UI
             const timing = config.alphaBuyTiming || 'last';
             document.getElementById('alpha-last-btn').className = timing === 'last' ? 'pill-btn active' : 'pill-btn';
             document.getElementById('alpha-with-t14-btn').className = timing === 'with_t14' ? 'pill-btn active' : 'pill-btn';
 
-            // Update Dynamic Daily Targets Display for 12.5 Pt Stop on MNQ
+            // Dynamic Daily Targets Display
+            document.getElementById('target-l13-val').innerHTML = `$${pace}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(4 MNQ)</span>`;
+            document.getElementById('target-mffu-val').innerHTML = `$${pace}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(4 MNQ)</span>`;
+
             document.getElementById('target-l-size').innerText = config.lucidSize + 'K';
             if (config.lucidSize === 50) {
-                document.getElementById('target-l-val').innerHTML = '$400/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(4 MNQ)</span>';
+                document.getElementById('target-l-val').innerHTML = `$${pace}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(4 MNQ)</span>`;
             } else {
-                document.getElementById('target-l-val').innerHTML = '$800/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(8 MNQ)</span>';
+                document.getElementById('target-l-val').innerHTML = `$${Math.round(pace * 2)}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(8 MNQ)</span>`;
             }
 
             document.getElementById('target-t-size').innerText = config.tradeifySize + 'K';
             if (config.tradeifySize === 50) {
-                document.getElementById('target-t-val').innerHTML = '$600/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(6 MNQ)</span>';
+                document.getElementById('target-t-val').innerHTML = `$${Math.round(pace * 1.5)}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(6 MNQ)</span>`;
             } else {
-                document.getElementById('target-t-val').innerHTML = '$800/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(8 MNQ)</span>';
+                document.getElementById('target-t-val').innerHTML = `$${Math.round(pace * 2)}/day <span style="font-size:10px;color:var(--subtle-text);font-weight:normal;">(8 MNQ)</span>`;
             }
 
-            // Update Dynamic Max Loss Summary Box Display
             document.getElementById('drawdown-l-size').innerText = config.lucidSize + 'K';
             document.getElementById('drawdown-l-mll').innerText = config.lucidSize === 50 ? '$2,000' : '$4,500';
             document.getElementById('drawdown-l-runway').innerText = config.lucidSize === 50 ? '20.0' : '22.5';
@@ -876,8 +949,12 @@
             document.getElementById('drawdown-t-mll').innerText = config.tradeifySize === 50 ? '$2,000' : '$4,500';
             document.getElementById('drawdown-t-runway').innerText = config.tradeifySize === 50 ? '20.0' : '22.5';
 
-            // Setup state variables
+            // Setup Simulation State
             let currentDate = new Date(START_DATE);
+            while (!isTradingDay(currentDate)) {
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
             let dayIndex = 0;
             let rowsHtml = '';
 
@@ -887,25 +964,56 @@
             let alphaWithdrawn = 0;
             let mffuWithdrawn = 0;
 
-            // Restructured Account States
-            let L1_2 = { phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
-            let L3 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
+            // Individual Account States (Starting Dec 1 Loadout)
+            let L1 = {
+                active: true,
+                phase: 'eval',
+                balance: L1_START.balance,
+                highEOD: L1_START.highEOD,
+                mll: L1_START.mll,
+                fundedProfit: 0,
+                fundedDays: 0,
+                payouts: 0,
+                breached: false
+            };
+
+            let L3 = {
+                active: false, // Parked until Phase 2 expansion!
+                phase: 'eval',
+                balance: L3_START.balance,
+                highEOD: L3_START.highEOD,
+                mll: L3_START.mll,
+                fundedProfit: 0,
+                fundedDays: 0,
+                payouts: 0,
+                breached: false
+            };
+
+            let L2 = {
+                active: false,
+                phase: 'eval',
+                balance: 50000,
+                highEOD: 50000,
+                mll: 48000,
+                fundedProfit: 0,
+                fundedDays: 0,
+                payouts: 0
+            };
+
             let L4_5 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
             let T1_4 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
-            
             let A1 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
             let A2 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
             let A3 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
-
-            // MyFundedFutures Fleet (M1, M2, M3)
             let M1_3 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
 
-            // Dynamic Config Rules
-            let l45_eval_target = config.lucidSize === 50 ? 3200 : 9000;
+            // Dynamic Size Rules (L4-5 & T1-4)
+            let l45_eval_target = config.lucidSize === 50 ? 3000 : 9000;
             let l45_eval_mult = config.lucidSize === 50 ? 1.0 : 2.0;
             let l45_funded_mult = config.lucidSize === 50 ? 1.0 : 2.0;
             let l45_payout_profit = config.lucidSize === 50 ? 4000 : 6000;
             let l45_payout_amount = config.lucidSize === 50 ? 2000 : 3000;
+            let l45_qual_day_min = config.lucidSize === 50 ? 150 : 250;
 
             let t14_eval_target = config.tradeifySize === 50 ? 3000 : 9000;
             let t14_eval_mult = config.tradeifySize === 50 ? 1.5 : 2.0;
@@ -915,248 +1023,293 @@
 
             let firstPayoutOccurred = false;
             let toggleRowInjected = false;
+            let expansionTriggered = false;
 
-            // Complete simulation loop
+            // Live Loadout Snapshots (tracks up to last user-entered outcome)
+            let hasLoggedDays = Object.keys(userOutcomes).length > 0;
+            let lastLoggedIndex = hasLoggedDays ? Math.max(...Object.keys(userOutcomes).map(Number)) : -1;
+
+            let liveL1 = { ...L1 };
+            let liveL3 = { ...L3 };
+            let l1PassDateStr = '—';
+            let l1PayoutDateStr = '—';
+
+            function triggerExpansion(milestoneArr) {
+                if (expansionTriggered) return;
+                expansionTriggered = true;
+                L3.active = true;
+                L2.active = true;
+                L4_5.active = true;
+                milestoneArr.push(`🚀 EXPAND: Unpark L3 + Buy L2, L4-5`);
+            }
+
             while (
-                !(L1_2.payouts >= 4 && L3.payouts >= 4 && L4_5.payouts >= 4 && T1_4.payouts >= 2 && A1.payouts >= 2 && A2.payouts >= 1 && A3.payouts >= 1) &&
-                dayIndex < 250
+                !(L1.payouts >= 4 && L2.payouts >= 4 && L3.payouts >= 4 && L4_5.payouts >= 4 && T1_4.payouts >= 2 && A1.payouts >= 2 && A2.payouts >= 1 && A3.payouts >= 1 && M1_3.payouts >= 4) &&
+                dayIndex < 300
             ) {
-                // Skip weekends dynamically
-                while (currentDate.getDay() === 0 || currentDate.getDay() === 6) {
+                while (!isTradingDay(currentDate)) {
                     currentDate.setDate(currentDate.getDate() + 1);
                 }
 
-                // Determine day's outcome
                 let storedOutcome = userOutcomes[dayIndex];
                 let isProjection = (storedOutcome === undefined || storedOutcome === null || storedOutcome === "");
-                let masterResult = isProjection ? 400 : parseFloat(storedOutcome);
+                let masterResult = isProjection ? pace : parseFloat(storedOutcome);
 
                 let activeBadges = '';
                 let dailyProfit = 0;
-                let milestone = '';
+                let milestones = [];
                 let payoutsRequested = [];
 
-                // Store state before today's trading
-                let todayL12_phase = L1_2.phase;
-                let todayL3_active = L3.active;
+                // Snapshots of active flags at start of day
+                let todayL1_active = L1.active && !L1.breached && L1.payouts < 4;
+                let todayL1_phase = L1.phase;
+                let todayL2_active = L2.active && L2.payouts < 4;
+                let todayL2_phase = L2.phase;
+                let todayL3_active = L3.active && !L3.breached && L3.payouts < 4;
                 let todayL3_phase = L3.phase;
-                let todayL45_active = L4_5.active;
+                let todayL45_active = L4_5.active && L4_5.payouts < 4;
                 let todayL45_phase = L4_5.phase;
-                let todayT14_active = T1_4.active;
+                let todayT14_active = T1_4.active && T1_4.payouts < 2;
                 let todayT14_phase = T1_4.phase;
-                let todayA1_active = A1.active;
+                let todayA1_active = A1.active && A1.payouts < 2;
                 let todayA1_phase = A1.phase;
-                let todayA2_active = A2.active;
+                let todayA2_active = A2.active && A2.payouts < 1;
                 let todayA2_phase = A2.phase;
-                let todayA3_active = A3.active;
+                let todayA3_active = A3.active && A3.payouts < 1;
                 let todayA3_phase = A3.phase;
-                let todayM13_active = M1_3.active;
+                let todayM13_active = M1_3.active && M1_3.payouts < 4;
                 let todayM13_phase = M1_3.phase;
 
-                // 1. Process L1-2 Trading
-                if (todayL12_phase === 'eval') {
-                    activeBadges += `<span class="badge badge-l12">L1-2 Ev</span> `;
-                    L1_2.profit += masterResult;
-                    dailyProfit += masterResult * 2;
-                    milestone += `L1-2 Ev: $${L1_2.profit.toLocaleString()} `;
-                } else if (todayL12_phase === 'funded' && L1_2.payouts < 4) {
-                    activeBadges += `<span class="badge badge-l12">L1-2 Fd</span> `;
-                    L1_2.profit += masterResult * 2;
-                    dailyProfit += masterResult * 2;
-                    L1_2.fundedDays++;
-                    milestone += `• L1-2 Fd: D${L1_2.fundedDays} `;
-                }
-
-                // 2. Process L3 Trading
-                if (todayL3_active) {
-                    if (todayL3_phase === 'eval') {
-                        activeBadges += `<span class="badge badge-l3">L3 Ev</span> `;
-                        L3.profit += masterResult;
+                // 1. Process Lucid 1 (Focus Account)
+                if (todayL1_active) {
+                    if (todayL1_phase === 'eval') {
+                        activeBadges += `<span class="badge badge-l1">L1 Ev</span> `;
+                        L1.balance += masterResult;
                         dailyProfit += masterResult;
-                        milestone += `• L3 Ev: $${L3.profit.toLocaleString()} `;
-                    } else if (todayL3_phase === 'funded' && L3.payouts < 4) {
-                        activeBadges += `<span class="badge badge-l3">L3 Fd</span> `;
-                        L3.profit += masterResult;
+                        updateLucidEOD(L1, false);
+                        let buf = L1.balance - L1.mll;
+                        if (buf <= 0) {
+                            L1.breached = true;
+                            milestones.push(`⚠️ L1 Breached ($${L1.balance.toLocaleString()})`);
+                        } else {
+                            milestones.push(`L1 Bal: $${L1.balance.toLocaleString()} (Buf $${buf.toLocaleString()})`);
+                        }
+                    } else if (todayL1_phase === 'funded') {
+                        activeBadges += `<span class="badge badge-l1">L1 Fd</span> `;
+                        L1.balance += masterResult;
+                        L1.fundedProfit += masterResult;
                         dailyProfit += masterResult;
-                        L3.fundedDays++;
-                        milestone += `• L3 Fd: D${L3.fundedDays} `;
+                        if (masterResult >= 150) L1.fundedDays++;
+                        updateLucidEOD(L1, true);
+                        let buf = L1.balance - L1.mll;
+                        if (buf <= 0) {
+                            L1.breached = true;
+                            milestones.push(`⚠️ L1 Breached`);
+                        } else {
+                            milestones.push(`L1 Fd: $${L1.fundedProfit.toLocaleString()} (D${L1.fundedDays}, Buf $${buf.toLocaleString()})`);
+                        }
                     }
                 }
 
-                // 3. Process L4-5 Trading
+                // 2. Process Lucid 2
+                if (todayL2_active) {
+                    if (todayL2_phase === 'eval') {
+                        activeBadges += `<span class="badge badge-l2">L2 Ev</span> `;
+                        L2.balance += masterResult;
+                        dailyProfit += masterResult;
+                        updateLucidEOD(L2, false);
+                        milestones.push(`L2 Ev: $${L2.balance.toLocaleString()}`);
+                    } else if (todayL2_phase === 'funded') {
+                        activeBadges += `<span class="badge badge-l2">L2 Fd</span> `;
+                        L2.balance += masterResult;
+                        L2.fundedProfit += masterResult;
+                        dailyProfit += masterResult;
+                        if (masterResult >= 150) L2.fundedDays++;
+                        updateLucidEOD(L2, true);
+                        milestones.push(`L2 Fd: D${L2.fundedDays} ($${L2.fundedProfit.toLocaleString()})`);
+                    }
+                }
+
+                // 3. Process Lucid 3
+                if (todayL3_active) {
+                    if (todayL3_phase === 'eval') {
+                        activeBadges += `<span class="badge badge-l3">L3 Ev</span> `;
+                        L3.balance += masterResult;
+                        dailyProfit += masterResult;
+                        updateLucidEOD(L3, false);
+                        milestones.push(`L3 Ev: $${L3.balance.toLocaleString()}`);
+                    } else if (todayL3_phase === 'funded') {
+                        activeBadges += `<span class="badge badge-l3">L3 Fd</span> `;
+                        L3.balance += masterResult;
+                        L3.fundedProfit += masterResult;
+                        dailyProfit += masterResult;
+                        if (masterResult >= 150) L3.fundedDays++;
+                        updateLucidEOD(L3, true);
+                        milestones.push(`L3 Fd: D${L3.fundedDays} ($${L3.fundedProfit.toLocaleString()})`);
+                    }
+                }
+
+                // 4. Process Lucid 4-5
                 if (todayL45_active) {
                     if (todayL45_phase === 'eval') {
                         activeBadges += `<span class="badge badge-l45">L4-5 Ev</span> `;
                         let evalResult = masterResult * l45_eval_mult;
                         L4_5.profit += evalResult;
                         dailyProfit += evalResult * 2;
-                        milestone += `• L4-5 Ev: $${L4_5.profit.toLocaleString()} `;
-                    } else if (todayL45_phase === 'funded' && L4_5.payouts < 4) {
+                        milestones.push(`L4-5 Ev: $${L4_5.profit.toLocaleString()}`);
+                    } else if (todayL45_phase === 'funded') {
                         activeBadges += `<span class="badge badge-l45">L4-5 Fd</span> `;
                         let fundedResult = masterResult * l45_funded_mult;
                         L4_5.profit += fundedResult * 2;
                         dailyProfit += fundedResult * 2;
-                        L4_5.fundedDays++;
-                        milestone += `• L4-5 Fd: D${L4_5.fundedDays} `;
+                        if (fundedResult >= l45_qual_day_min) L4_5.fundedDays++;
+                        milestones.push(`L4-5 Fd: D${L4_5.fundedDays}`);
                     }
                 }
 
-                // 4. Process T1-4 Trading
+                // 5. Process Tradeify 1-4
                 if (todayT14_active) {
                     if (todayT14_phase === 'eval') {
                         activeBadges += `<span class="badge badge-t14">T1-4 Ev</span> `;
                         let evalResult = masterResult * t14_eval_mult;
                         T1_4.profit += evalResult;
                         dailyProfit += evalResult * 4;
-                        milestone += `• T1-4 Ev: $${T1_4.profit.toLocaleString()} `;
-                    } else if (todayT14_phase === 'funded' && T1_4.payouts < 2) {
+                        milestones.push(`T1-4 Ev: $${T1_4.profit.toLocaleString()}`);
+                    } else if (todayT14_phase === 'funded') {
                         activeBadges += `<span class="badge badge-t14">T1-4 Fd</span> `;
                         let fundedResult = masterResult * t14_funded_mult;
                         T1_4.profit += fundedResult * 4;
                         dailyProfit += fundedResult * 4;
-                        T1_4.fundedDays++;
-                        milestone += `• Tradeify Fd: D${T1_4.fundedDays} `;
+                        if (fundedResult >= 200) T1_4.fundedDays++;
+                        milestones.push(`Tradeify Fd: D${T1_4.fundedDays}`);
                     }
                 }
 
-                // 5. Process A1 Trading
+                // 6. Process Alpha 1-3
                 if (todayA1_active) {
                     if (todayA1_phase === 'eval') {
                         activeBadges += `<span class="badge badge-a1">A1 Ev</span> `;
                         A1.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestone += `• A1 Ev: $${A1.profit.toLocaleString()} `;
-                    } else if (todayA1_phase === 'funded' && A1.payouts < 2) {
+                        milestones.push(`A1 Ev: $${A1.profit.toLocaleString()}`);
+                    } else if (todayA1_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a1">A1 Fd</span> `;
-                        
-                        let multiplier = 1.0;
-                        if (A1.payouts > 0) {
-                            multiplier = 2.0; 
-                        } else {
-                            if (A1.phaseLevel === 2) multiplier = 2.0;
-                            if (A1.phaseLevel === 3) multiplier = 3.0; 
-                        }
-
-                        let fundedResult = masterResult * multiplier;
+                        let mult = A1.payouts > 0 ? 2.0 : (A1.phaseLevel === 2 ? 2.0 : (A1.phaseLevel === 3 ? 3.0 : 1.0));
+                        let fundedResult = masterResult * mult;
                         A1.profit += fundedResult;
                         dailyProfit += fundedResult;
-                        A1.fundedDays++;
-
-                        milestone += `• A1 P${A1.payouts > 0 ? 'Max' : A1.phaseLevel}: D${A1.fundedDays} `;
+                        if (fundedResult > 0) A1.fundedDays++;
+                        milestones.push(`A1 P${A1.payouts > 0 ? 'Max' : A1.phaseLevel}: D${A1.fundedDays}`);
                     }
                 }
 
-                // 6. Process A2 Trading
                 if (todayA2_active) {
                     if (todayA2_phase === 'eval') {
                         activeBadges += `<span class="badge badge-a2">A2 Ev</span> `;
                         A2.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestone += `• A2 Ev: $${A2.profit.toLocaleString()} `;
-                    } else if (todayA2_phase === 'funded' && A2.payouts < 1) {
+                        milestones.push(`A2 Ev: $${A2.profit.toLocaleString()}`);
+                    } else if (todayA2_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a2">A2 Fd</span> `;
-                        
-                        let multiplier = 1.0;
-                        if (A2.payouts > 0) {
-                            multiplier = 2.0; 
-                        } else {
-                            if (A2.phaseLevel === 2) multiplier = 2.0;
-                            if (A2.phaseLevel === 3) multiplier = 3.0; 
-                        }
-
-                        let fundedResult = masterResult * multiplier;
+                        let mult = A2.phaseLevel === 2 ? 2.0 : (A2.phaseLevel === 3 ? 3.0 : 1.0);
+                        let fundedResult = masterResult * mult;
                         A2.profit += fundedResult;
                         dailyProfit += fundedResult;
-                        A2.fundedDays++;
-
-                        milestone += `• A2 P${A2.payouts > 0 ? 'Max' : A2.phaseLevel}: D${A2.fundedDays} `;
+                        if (fundedResult > 0) A2.fundedDays++;
+                        milestones.push(`A2 P${A2.phaseLevel}: D${A2.fundedDays}`);
                     }
                 }
 
-                // 7. Process A3 Trading
                 if (todayA3_active) {
                     if (todayA3_phase === 'eval') {
                         activeBadges += `<span class="badge badge-a3">A3 Ev</span> `;
                         A3.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestone += `• A3 Ev: $${A3.profit.toLocaleString()} `;
-                    } else if (todayA3_phase === 'funded' && A3.payouts < 1) {
+                        milestones.push(`A3 Ev: $${A3.profit.toLocaleString()}`);
+                    } else if (todayA3_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a3">A3 Fd</span> `;
-                        
-                        let multiplier = 1.0;
-                        if (A3.payouts > 0) {
-                            multiplier = 2.0; 
-                        } else {
-                            if (A3.phaseLevel === 2) multiplier = 2.0;
-                            if (A3.phaseLevel === 3) multiplier = 3.0; 
-                        }
-
-                        let fundedResult = masterResult * multiplier;
+                        let mult = A3.phaseLevel === 2 ? 2.0 : (A3.phaseLevel === 3 ? 3.0 : 1.0);
+                        let fundedResult = masterResult * mult;
                         A3.profit += fundedResult;
                         dailyProfit += fundedResult;
-                        A3.fundedDays++;
-
-                        milestone += `• A3 P${A3.payouts > 0 ? 'Max' : A3.phaseLevel}: D${A3.fundedDays} `;
+                        if (fundedResult > 0) A3.fundedDays++;
+                        milestones.push(`A3 P${A3.phaseLevel}: D${A3.fundedDays}`);
                     }
                 }
 
-                // 8. Process MFFU 1-3 Trading
+                // 7. Process MFFU 1-3
                 if (todayM13_active) {
                     if (todayM13_phase === 'eval') {
                         activeBadges += `<span class="badge badge-mff">M1-3 Ev</span> `;
                         M1_3.profit += masterResult;
                         dailyProfit += masterResult * 3;
-                        milestone += `• M1-3 Ev: $${M1_3.profit.toLocaleString()} `;
+                        milestones.push(`M1-3 Ev: $${M1_3.profit.toLocaleString()}`);
                     } else if (todayM13_phase === 'funded') {
                         activeBadges += `<span class="badge badge-mff">M1-3 Fd</span> `;
                         M1_3.profit += masterResult;
                         dailyProfit += masterResult * 3;
-                        M1_3.fundedDays++;
-                        milestone += `• M1-3 Fd: D${M1_3.fundedDays} `;
+                        if (masterResult >= 100) M1_3.fundedDays++;
+                        milestones.push(`M1-3 Fd: D${M1_3.fundedDays}`);
                     }
                 }
 
                 // --- Evaluate Payout Triggers ---
-                
-                // L1 & L2 Payout
-                let l12_req_days = L1_2.payouts === 0 ? 10 : 5;
-                let l12_req_profit = L1_2.payouts === 0 ? 8000 : 4000;
-                if (todayL12_phase === 'funded' && L1_2.fundedDays >= l12_req_days && L1_2.profit >= l12_req_profit) {
-                    payoutsRequested.push({ firm: 'lucid', amount: 4000, label: 'L1-2' });
-                    L1_2.profit -= 4000; 
-                    L1_2.fundedDays = 0;
-                    L1_2.payouts++;
-                    if (L1_2.payouts === 4) milestone += `• L1-2 Retired `;
+
+                // L1 Payout (50K Flex: 5 qualifying days + $4,000 funded profit -> $2,000 payout)
+                if (todayL1_phase === 'funded' && !L1.breached && L1.fundedDays >= 5 && L1.fundedProfit >= 4000) {
+                    payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L1' });
+                    L1.fundedProfit -= 2000;
+                    L1.balance -= 2000;
+                    L1.mll = 50100;
+                    L1.fundedDays = 0;
+                    L1.payouts++;
+                    if (L1.payouts === 1) {
+                        l1PayoutDateStr = formatShortDate(currentDate);
+                        milestones.push(`✅ L1 1st Payout ($2,000)`);
+                        if (config.expandTiming === 'on_payout') {
+                            triggerExpansion(milestones);
+                        }
+                    }
+                    if (L1.payouts === 4) milestones.push(`L1 Retired`);
+                }
+
+                // L2 Payout
+                if (todayL2_phase === 'funded' && L2.fundedDays >= 5 && L2.fundedProfit >= 4000) {
+                    payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L2' });
+                    L2.fundedProfit -= 2000;
+                    L2.balance -= 2000;
+                    L2.mll = 50100;
+                    L2.fundedDays = 0;
+                    L2.payouts++;
+                    if (L2.payouts === 4) milestones.push(`L2 Retired`);
                 }
 
                 // L3 Payout
-                let l3_req_days = L3.payouts === 0 ? 10 : 5;
-                let l3_req_profit = L3.payouts === 0 ? 4000 : 2000;
-                if (todayL3_phase === 'funded' && L3.fundedDays >= l3_req_days && L3.profit >= l3_req_profit) {
+                if (todayL3_phase === 'funded' && !L3.breached && L3.fundedDays >= 5 && L3.fundedProfit >= 4000) {
                     payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L3' });
-                    L3.profit -= 2000;
+                    L3.fundedProfit -= 2000;
+                    L3.balance -= 2000;
+                    L3.mll = 50100;
                     L3.fundedDays = 0;
                     L3.payouts++;
-                    if (L3.payouts === 4) milestone += `• L3 Retired `;
+                    if (L3.payouts === 4) milestones.push(`L3 Retired`);
                 }
 
-                // L4 & L5 Payout
-                let l45_req_days = L4_5.payouts === 0 ? (config.lucidSize === 50 ? 10 : 8) : 5;
-                let l45_req_profit = L4_5.payouts === 0 ? (l45_payout_profit * 2) : (config.lucidSize === 50 ? 4000 : 5200);
+                // L4-5 Payout
+                let l45_req_days = L4_5.payouts === 0 ? Math.max(5, Math.ceil((l45_payout_profit / (pace * l45_funded_mult)))) : 5;
+                let l45_req_profit = l45_payout_profit * 2;
                 if (todayL45_phase === 'funded' && L4_5.fundedDays >= l45_req_days && L4_5.profit >= l45_req_profit) {
                     payoutsRequested.push({ firm: 'lucid', amount: l45_payout_amount * 2, label: 'L4-5' });
-                    L4_5.profit -= (l45_payout_amount * 2); 
+                    L4_5.profit -= (l45_payout_amount * 2);
                     L4_5.fundedDays = 0;
                     L4_5.payouts++;
-                    
-                    // Activate A1 if 'last' is selected
+
                     if (L4_5.payouts === 1 && !A1.active && config.alphaBuyTiming === 'last') {
-                        milestone += `• Buy Alpha 1 `;
+                        milestones.push(`Buy Alpha 1`);
                         A1.active = true;
                     }
-                    
                     if (L4_5.payouts === 4) {
-                        milestone += `• L4-5 Retired • Buy MFFU 1-3 ($240) `;
+                        milestones.push(`L4-5 Retired • Buy MFFU 1-3`);
                         M1_3.active = true;
                         M1_3.phase = 'eval';
                         M1_3.profit = 0;
@@ -1166,13 +1319,13 @@
 
                 // Tradeify Payout
                 let t14_req_days = T1_4.payouts === 0 ? (config.tradeifySize === 50 ? 10 : 13) : (config.tradeifySize === 50 ? 10 : 6);
-                let t14_req_profit = T1_4.payouts === 0 ? (t14_payout_profit * 4) : (config.tradeifySize === 50 ? 12000 : 18400); 
+                let t14_req_profit = t14_payout_profit * 4;
                 if (todayT14_phase === 'funded' && T1_4.fundedDays >= t14_req_days && T1_4.profit >= t14_req_profit) {
                     payoutsRequested.push({ firm: 'tradeify', amount: t14_payout_amount * 4, label: 'T1-4' });
-                    T1_4.profit -= (t14_payout_amount * 4); 
+                    T1_4.profit -= (t14_payout_amount * 4);
                     T1_4.fundedDays = 0;
                     T1_4.payouts++;
-                    if (T1_4.payouts === 2) milestone += `• T1-4 Retired `;
+                    if (T1_4.payouts === 2) milestones.push(`T1-4 Retired`);
                 }
 
                 // Alpha 1 Payout Trigger
@@ -1181,11 +1334,11 @@
                         if (A1.phaseLevel === 1 && A1.fundedDays >= 10 && A1.profit >= 4000) {
                             A1.phaseLevel = 2;
                             A1.fundedDays = 0;
-                            milestone += `• Scale Phase 2 `;
+                            milestones.push(`A1 Scale Phase 2`);
                         } else if (A1.phaseLevel === 2 && A1.fundedDays >= 8 && A1.profit >= 10400) {
                             A1.phaseLevel = 3;
                             A1.fundedDays = 0;
-                            milestone += `• Scale Phase 3 `;
+                            milestones.push(`A1 Scale Phase 3`);
                         } else if (A1.phaseLevel === 3 && A1.fundedDays >= 17 && A1.profit >= 30000) {
                             payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A1' });
                             A1.profit -= 15000;
@@ -1194,99 +1347,105 @@
                             if (!A2.active) {
                                 A2.active = true;
                                 A3.active = true;
-                                milestone += "• Reinvest: Buy A2-3 ";
+                                milestones.push(`Reinvest: Buy A2-3`);
                             }
                         }
-                    } else { 
-                        if (A1.fundedDays >= 19 && A1.profit >= 15000) {
-                            payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A1' });
-                            A1.profit -= 15000;
-                            A1.fundedDays = 0;
-                            A1.payouts++;
-                            milestone += `• A1 Capped `;
-                        }
+                    } else if (A1.fundedDays >= 19 && A1.profit >= 15000) {
+                        payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A1' });
+                        A1.profit -= 15000;
+                        A1.fundedDays = 0;
+                        A1.payouts++;
+                        milestones.push(`A1 Capped`);
                     }
                 }
 
                 // Alpha 2 Payout Trigger
                 if (todayA2_phase === 'funded' && A2.payouts < 1) {
-                    if (A2.payouts === 0) {
-                        if (A2.phaseLevel === 1 && A2.fundedDays >= 10 && A2.profit >= 4000) {
-                            A2.phaseLevel = 2;
-                            A2.fundedDays = 0;
-                            milestone += `• A2 Scale Phase 2 `;
-                        } else if (A2.phaseLevel === 2 && A2.fundedDays >= 8 && A2.profit >= 10400) {
-                            A2.phaseLevel = 3;
-                            A2.fundedDays = 0;
-                            milestone += `• A2 Scale Phase 3 `;
-                        } else if (A2.phaseLevel === 3 && A2.fundedDays >= 17 && A2.profit >= 30000) {
-                            payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A2' });
-                            A2.profit -= 15000;
-                            A2.fundedDays = 0;
-                            A2.payouts++;
-                            milestone += `• A2 Capped `;
-                        }
+                    if (A2.phaseLevel === 1 && A2.fundedDays >= 10 && A2.profit >= 4000) {
+                        A2.phaseLevel = 2;
+                        A2.fundedDays = 0;
+                        milestones.push(`A2 Scale Phase 2`);
+                    } else if (A2.phaseLevel === 2 && A2.fundedDays >= 8 && A2.profit >= 10400) {
+                        A2.phaseLevel = 3;
+                        A2.fundedDays = 0;
+                        milestones.push(`A2 Scale Phase 3`);
+                    } else if (A2.phaseLevel === 3 && A2.fundedDays >= 17 && A2.profit >= 30000) {
+                        payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A2' });
+                        A2.profit -= 15000;
+                        A2.fundedDays = 0;
+                        A2.payouts++;
+                        milestones.push(`A2 Capped`);
                     }
                 }
 
                 // Alpha 3 Payout Trigger
                 if (todayA3_phase === 'funded' && A3.payouts < 1) {
-                    if (A3.payouts === 0) {
-                        if (A3.phaseLevel === 1 && A3.fundedDays >= 10 && A3.profit >= 4000) {
-                            A3.phaseLevel = 2;
-                            A3.fundedDays = 0;
-                            milestone += `• A3 Scale Phase 2 `;
-                        } else if (A3.phaseLevel === 2 && A3.fundedDays >= 8 && A3.profit >= 10400) {
-                            A3.phaseLevel = 3;
-                            A3.fundedDays = 0;
-                            milestone += `• A3 Scale Phase 3 `;
-                        } else if (A3.phaseLevel === 3 && A3.fundedDays >= 17 && A3.profit >= 30000) {
-                            payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A3' });
-                            A3.profit -= 15000;
-                            A3.fundedDays = 0;
-                            A3.payouts++;
-                            milestone += `• A3 Capped `;
-                        }
+                    if (A3.phaseLevel === 1 && A3.fundedDays >= 10 && A3.profit >= 4000) {
+                        A3.phaseLevel = 2;
+                        A3.fundedDays = 0;
+                        milestones.push(`A3 Scale Phase 2`);
+                    } else if (A3.phaseLevel === 2 && A3.fundedDays >= 8 && A3.profit >= 10400) {
+                        A3.phaseLevel = 3;
+                        A3.fundedDays = 0;
+                        milestones.push(`A3 Scale Phase 3`);
+                    } else if (A3.phaseLevel === 3 && A3.fundedDays >= 17 && A3.profit >= 30000) {
+                        payoutsRequested.push({ firm: 'alpha', amount: 15000, label: 'A3' });
+                        A3.profit -= 15000;
+                        A3.fundedDays = 0;
+                        A3.payouts++;
+                        milestones.push(`A3 Capped`);
                     }
                 }
 
-                // MFFU 1-3 Constant Extraction Payout Trigger
-                if (todayM13_phase === 'funded') {
-                    // Safe guard to halt MFFU payout triggers on or after December 31, 2026
-                    let isBeforeDec31 = currentDate < new Date(2026, 11, 31);
-                    if (isBeforeDec31) {
-                        // First payout: Drawdown lock active. Withdraw $2,000 to keep a $2,400 balance (23 Losses Cushion)
-                        if (M1_3.payouts === 0 && M1_3.fundedDays >= 11 && M1_3.profit >= 4400) {
-                            payoutsRequested.push({ firm: 'mffu', amount: 2000 * 3, label: 'M1-3' });
-                            M1_3.profit -= 2000;
-                            M1_3.fundedDays = 0;
-                            M1_3.payouts++;
-                        } 
-                        // Subsequent payouts: Constant cycle of $4,000 every 10 days, maintaining the $2,400 balance base
-                        else if (M1_3.payouts > 0 && M1_3.fundedDays >= 10 && M1_3.profit >= 6400) {
-                            payoutsRequested.push({ firm: 'mffu', amount: 4000 * 3, label: 'M1-3' });
-                            M1_3.profit -= 4000;
-                            M1_3.fundedDays = 0;
-                            M1_3.payouts++;
-                        }
+                // MFFU 1-3 Payout Trigger (up to 4 payouts to complete roadmap cleanly)
+                if (todayM13_phase === 'funded' && M1_3.payouts < 4) {
+                    if (M1_3.payouts === 0 && M1_3.fundedDays >= 11 && M1_3.profit >= 4400) {
+                        payoutsRequested.push({ firm: 'mffu', amount: 2000 * 3, label: 'M1-3' });
+                        M1_3.profit -= 2000;
+                        M1_3.fundedDays = 0;
+                        M1_3.payouts++;
+                    } else if (M1_3.payouts > 0 && M1_3.fundedDays >= 10 && M1_3.profit >= 6400) {
+                        payoutsRequested.push({ firm: 'mffu', amount: 4000 * 3, label: 'M1-3' });
+                        M1_3.profit -= 4000;
+                        M1_3.fundedDays = 0;
+                        M1_3.payouts++;
+                        if (M1_3.payouts === 4) milestones.push(`M1-3 Cap Reached`);
                     }
                 }
 
-                // --- Evaluate Evaluation Phase Passes for NEXT Day ---
-                if (todayL12_phase === 'eval' && L1_2.profit >= 3200) {
-                    L1_2.phase = 'funded';
-                    L1_2.profit = 0;
-                    L1_2.fundedDays = 0;
-                    L3.active = true;
-                    L4_5.active = true;
-                    milestone += `• L1-2 PASSED `;
+                // --- Evaluate Eval Passes for NEXT Day ---
+                if (todayL1_phase === 'eval' && !L1.breached && L1.balance >= 53000) {
+                    L1.phase = 'funded';
+                    L1.balance = 50000;
+                    L1.highEOD = 50000;
+                    L1.mll = 48000;
+                    L1.fundedProfit = 0;
+                    L1.fundedDays = 0;
+                    l1PassDateStr = formatShortDate(currentDate);
+                    milestones.push(`🎉 L1 PASSED!`);
+                    if (config.expandTiming === 'on_pass') {
+                        triggerExpansion(milestones);
+                    }
                 }
 
-                if (todayL3_phase === 'eval' && L3.profit >= 3200) {
+                if (todayL2_phase === 'eval' && L2.balance >= 53000) {
+                    L2.phase = 'funded';
+                    L2.balance = 50000;
+                    L2.highEOD = 50000;
+                    L2.mll = 48000;
+                    L2.fundedProfit = 0;
+                    L2.fundedDays = 0;
+                    milestones.push(`L2 PASSED`);
+                }
+
+                if (todayL3_phase === 'eval' && !L3.breached && L3.balance >= 53000) {
                     L3.phase = 'funded';
-                    L3.profit = 0;
+                    L3.balance = 50000;
+                    L3.highEOD = 50000;
+                    L3.mll = 48000;
+                    L3.fundedProfit = 0;
                     L3.fundedDays = 0;
-                    milestone += `• L3 PASSED `;
+                    milestones.push(`L3 PASSED`);
                 }
 
                 if (todayL45_phase === 'eval' && L4_5.profit >= l45_eval_target) {
@@ -1294,13 +1453,11 @@
                     L4_5.profit = 0;
                     L4_5.fundedDays = 0;
                     T1_4.active = true;
-                    
-                    // Activate A1 if 'with_t14' is selected
                     if (config.alphaBuyTiming === 'with_t14') {
                         A1.active = true;
-                        milestone += `• L4-5 PASSED + Buy A1 `;
+                        milestones.push(`L4-5 PASSED + Buy T1-4 & A1`);
                     } else {
-                        milestone += `• L4-5 PASSED `;
+                        milestones.push(`L4-5 PASSED + Buy T1-4`);
                     }
                 }
 
@@ -1308,7 +1465,7 @@
                     T1_4.phase = 'funded';
                     T1_4.profit = 0;
                     T1_4.fundedDays = 0;
-                    milestone += `• T1-4 PASSED `;
+                    milestones.push(`T1-4 PASSED`);
                 }
 
                 if (todayA1_phase === 'eval' && A1.profit >= 4000) {
@@ -1316,7 +1473,7 @@
                     A1.profit = 0;
                     A1.fundedDays = 0;
                     A1.phaseLevel = 1;
-                    milestone += `• A1 PASSED `;
+                    milestones.push(`A1 PASSED`);
                 }
 
                 if (todayA2_phase === 'eval' && A2.profit >= 4000) {
@@ -1324,7 +1481,7 @@
                     A2.profit = 0;
                     A2.fundedDays = 0;
                     A2.phaseLevel = 1;
-                    milestone += `• A2 PASSED `;
+                    milestones.push(`A2 PASSED`);
                 }
 
                 if (todayA3_phase === 'eval' && A3.profit >= 4000) {
@@ -1332,14 +1489,20 @@
                     A3.profit = 0;
                     A3.fundedDays = 0;
                     A3.phaseLevel = 1;
-                    milestone += `• A3 PASSED `;
+                    milestones.push(`A3 PASSED`);
                 }
 
                 if (todayM13_phase === 'eval' && M1_3.profit >= 3000) {
                     M1_3.phase = 'funded';
                     M1_3.profit = 0;
                     M1_3.fundedDays = 0;
-                    milestone += `• M1-3 PASSED `;
+                    milestones.push(`M1-3 PASSED`);
+                }
+
+                // Snapshot live loadout at exact last logged day
+                if (dayIndex === lastLoggedIndex) {
+                    liveL1 = { ...L1 };
+                    liveL3 = { ...L3 };
                 }
 
                 // Compile payouts
@@ -1356,7 +1519,6 @@
                     }).join(' • ');
                 }
 
-                // Styles for custom vs projected inputs
                 let inputColorClass = 'val-proj';
                 if (!isProjection) {
                     if (masterResult > 0) inputColorClass = 'val-win';
@@ -1364,14 +1526,12 @@
                     else inputColorClass = 'val-zero';
                 }
 
-                // Styles for calculated outputs
                 let outcomeClass = 'text-win';
                 if (masterResult < 0) outcomeClass = 'text-loss';
                 else if (masterResult === 0) outcomeClass = 'text-neutral';
 
                 let displayVal = isProjection ? '' : masterResult;
 
-                // Configure collapsing rules for rows
                 let rowStyle = "";
                 let rowClass = "";
                 if (firstPayoutOccurred) {
@@ -1379,7 +1539,6 @@
                     rowClass = 'class="future-row"';
                 }
 
-                // Render row with USD Running Total (using shorthanded columns for mobile ease)
                 rowsHtml += `
                     <tr ${rowClass} ${rowStyle}>
                         <td><strong>${formatDate(currentDate)}</strong></td>
@@ -1387,20 +1546,19 @@
                             <input type="number" 
                                    class="outcome-input ${inputColorClass}" 
                                    value="${displayVal}" 
-                                   placeholder="— (+400)" 
+                                   placeholder="— (+${pace})" 
                                    onchange="changeOutcome(${dayIndex}, this.value)" />
                         </td>
-                        <td>${activeBadges}</td>
+                        <td>${activeBadges || '<span class="text-neutral">—</span>'}</td>
                         <td class="${outcomeClass}">${(dailyProfit >= 0 ? '+$' + dailyProfit.toLocaleString() : '-$' + Math.abs(dailyProfit).toLocaleString())}</td>
-                        <td>${milestone}</td>
-                        <td class="text-win">${payoutText !== '—' ? payoutText : '—'}</td>
+                        <td>${milestones.join(' • ')}</td>
+                        <td class="text-win">${payoutText}</td>
                         <td class="text-extracted"><strong>$${totalWithdrawn.toLocaleString()}</strong></td>
                     </tr>
                 `;
 
-                // Handle conditional toggle row injection right after the first payout day
                 if (hasPayoutToday && !toggleRowInjected) {
-                    let toggleLabel = futureRowsExpanded ? '📁 Click to Collapse Remaining Plan' : '📂 Click to Expand / Collapse Remaining Plan';
+                    let toggleLabel = futureRowsExpanded ? '📁 Click to Collapse Phase 2 Expansion Plan' : '📂 Click to Expand Phase 2 Expansion Plan (Post-1st Payout)';
                     rowsHtml += `
                         <tr id="toggle-future-row">
                             <td colspan="7" style="text-align: center; cursor: pointer; background: rgba(59, 130, 246, 0.15); font-weight: bold; color: var(--link-color); padding: 10px; font-size: 11px;" onclick="toggleFutureRows()">
@@ -1416,6 +1574,38 @@
                 dayIndex++;
             }
 
+            // Update Top Focus Cards
+            const l1Buf = liveL1.balance - liveL1.mll;
+            document.getElementById('l1-live-bal').innerText = `$${liveL1.balance.toLocaleString()}`;
+            if (liveL1.phase === 'eval') {
+                const rem = Math.max(0, 53000 - liveL1.balance);
+                const winsLeft = Math.ceil(rem / pace);
+                document.getElementById('l1-stage-tag').innerText = 'EVAL';
+                document.getElementById('l1-live-meta').innerText = `MLL: $${liveL1.mll.toLocaleString()} • Buf: $${l1Buf.toLocaleString()} • ${winsLeft}W to Pass ($${rem.toLocaleString()})`;
+            } else {
+                const remPay = Math.max(0, 4000 - liveL1.fundedProfit);
+                const daysLeft = Math.max(0, Math.max(5 - liveL1.fundedDays, Math.ceil(remPay / pace)));
+                document.getElementById('l1-stage-tag').innerText = `FUNDED (${liveL1.payouts}/4)`;
+                document.getElementById('l1-live-meta').innerText = `MLL: $${liveL1.mll.toLocaleString()} • Buf: $${l1Buf.toLocaleString()} • ${daysLeft}D to $2k Payout`;
+            }
+
+            const l3Buf = liveL3.balance - liveL3.mll;
+            document.getElementById('l3-live-bal').innerText = `$${liveL3.balance.toLocaleString()}`;
+            if (!liveL3.active) {
+                document.getElementById('l3-stage-tag').innerText = 'PARKED';
+                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • Unlocks on Expansion`;
+            } else if (liveL3.phase === 'eval') {
+                const rem3 = Math.max(0, 53000 - liveL3.balance);
+                document.getElementById('l3-stage-tag').innerText = 'ACTIVE EVAL';
+                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • ${Math.ceil(rem3 / pace)}W to Pass`;
+            } else {
+                document.getElementById('l3-stage-tag').innerText = `FUNDED (${liveL3.payouts}/4)`;
+                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()}`;
+            }
+
+            document.getElementById('p1-dates-main').innerText = `Pass: ${l1PassDateStr} • 1st Payout: ${l1PayoutDateStr}`;
+            document.getElementById('hero-total-cash').innerText = `$${totalWithdrawn.toLocaleString()}`;
+
             // Update stats
             document.getElementById('total-cash').innerText = `$${totalWithdrawn.toLocaleString()}`;
             document.getElementById('lucid-cash').innerText = `$${lucidWithdrawn.toLocaleString()}`;
@@ -1427,13 +1617,16 @@
 
         function changeOutcome(index, value) {
             if (value === "" || value === null || value === undefined) {
+                delete userOutcomes[index];
                 portfolioOutcomesRef.child(index).remove();
             } else {
-                portfolioOutcomesRef.child(index).set(parseFloat(value));
+                const num = parseFloat(value);
+                userOutcomes[index] = num;
+                portfolioOutcomesRef.child(index).set(num);
             }
+            calculateRoadmap();
         }
 
-        // Global row uncollapsing function
         window.toggleFutureRows = function() {
             futureRowsExpanded = !futureRowsExpanded;
             const rows = document.querySelectorAll('.future-row');
@@ -1447,10 +1640,13 @@
             if (toggleBtn) {
                 const td = toggleBtn.querySelector('td');
                 if (td) {
-                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Remaining Plan' : '📂 Click to Expand / Collapse Remaining Plan';
+                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Phase 2 Expansion Plan' : '📂 Click to Expand Phase 2 Expansion Plan (Post-1st Payout)';
                 }
             }
         };
+
+        // Initial render before Firebase responds
+        calculateRoadmap();
     </script>
 </body>
 </html>
