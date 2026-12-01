@@ -512,7 +512,7 @@
     <div class="container">
         <header>
             <h1>Portfolio Tracker — Dec 1 Restart</h1>
-            <p class="subtitle">Phase 1 Focus: Pass Lucid 1 &amp; Extract First $2,000 Payout Before Expanding</p>
+            <p class="subtitle">L1 Solo ($2k Payout) → L2 &amp; L3 (50K Trio) → Next Payout Round → L4–5 &amp; Multi-Firm Scale</p>
         </header>
 
         <!-- Phase 1 Live Loadout Status Strip -->
@@ -537,11 +537,11 @@
 
             <div class="focus-card milestone-card">
                 <div class="focus-title">
-                    <span>Phase 1 Target Dates</span>
-                    <span style="color: var(--gold-text);">1-BY-1</span>
+                    <span>Key Unlock Milestones</span>
+                    <span style="color: var(--gold-text);">STAGE</span>
                 </div>
-                <div class="focus-main" id="p1-dates-main">Pass: — • Payout: —</div>
-                <div class="focus-sub" id="p1-dates-sub">Target: $53,000 Eval → $54,000 Funded ($2k)</div>
+                <div class="focus-main" id="p1-dates-main">Pass: — • L2/L3: —</div>
+                <div class="focus-sub" id="p1-dates-sub">L4–5 Unlock: —</div>
             </div>
 
             <div class="focus-card total-card">
@@ -550,7 +550,7 @@
                     <span style="color: var(--green-text);">SIM</span>
                 </div>
                 <div class="focus-main" id="hero-total-cash" style="color: var(--green-text);">$0</div>
-                <div class="focus-sub" id="hero-total-sub">Unlocked after L1 1st Payout</div>
+                <div class="focus-sub" id="hero-total-sub">L1–L5 + Tradeify + Alpha + MFFU</div>
             </div>
         </div>
 
@@ -598,10 +598,17 @@
                             </div>
                         </div>
                         <div class="config-group">
-                            <div class="config-label">Expansion Trigger</div>
+                            <div class="config-label">Phase 2 (L2 &amp; L3) Trigger</div>
                             <div class="pill-container">
                                 <button id="exp-payout-btn" class="pill-btn" onclick="updateExpandTiming('on_payout')">After L1 1st Payout</button>
                                 <button id="exp-pass-btn" class="pill-btn" onclick="updateExpandTiming('on_pass')">After L1 Eval Pass</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
+                            <div class="config-label">Phase 3 (L4–5) Unlock</div>
+                            <div class="pill-container">
+                                <button id="l45-l23-btn" class="pill-btn" onclick="updateL45Trigger('l23_payout')">After L2 &amp; L3 Payouts</button>
+                                <button id="l45-l1p2-btn" class="pill-btn" onclick="updateL45Trigger('l1_payout2')">After L1 2nd Payout</button>
                             </div>
                         </div>
                         <div class="config-group">
@@ -708,20 +715,19 @@
 
                     <!-- Strategy Guide & Explanation Box -->
                     <div class="guide-box">
-                        <h3>Dec 1 Restart Blueprint (1 Account First → Payout → Expand)</h3>
+                        <h3>Dec 1 Phased Ramp (L1 → L2 &amp; L3 → Payouts → L4–5)</h3>
                         <ul>
-                            <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Start Tuesday, Dec 1 trading <em>only</em> <strong>Lucid 1</strong> (Bal: $49,584, MLL: $48,207, Buffer: $1,377). Keep <strong>Lucid 3</strong> ($49,053, Buffer: $736) completely parked on the sidelines so a rough session cannot damage both accounts.</li>
-                            <li><strong>Pass &amp; First Payout Target:</strong> Hit <strong>$53,000</strong> (+$3,416 from here) while keeping single-day profit ≤ 40% of total eval profit. Once funded at $50,000, build profit to <strong>$54,000 (+$4,000)</strong> over at least 5 qualifying days (≥ $150/day) and request the max <strong>$2,000 payout</strong>. That leaves $52,000 in L1 with MLL locked at $50,100 ($1,900 room).</li>
-                            <li><strong>Phase 2 — Funded Expansion:</strong> Immediately after L1's 1st payout hits, use that $2,000 house money to unpark <strong>Lucid 3</strong>, buy <strong>Lucid 2 (50K)</strong>, and buy <strong>Lucid 4 &amp; 5</strong>. From there, L4–5 passing unlocks <strong>Tradeify 1–4</strong>, followed by <strong>Alpha 1–3</strong> and <strong>MFFU 1–3</strong>.</li>
-                            <li><strong>The 1-Win-Per-Day Rule:</strong> Aim for 1 clean winning session per day and shut down immediately to protect your buffer and consistency score.</li>
+                            <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Trade <em>only</em> <strong>Lucid 1</strong> ($49,584, Buffer $1,377) until it passes ($53,000) and completes its <strong>1st payout ($2,000)</strong> at $54,000 funded. Keep <strong>Lucid 3</strong> ($49,053, Buffer $736) parked.</li>
+                            <li><strong>Phase 2 — 50K Trio (L1 Funded + L2 &amp; L3):</strong> After L1's 1st payout, keep L4–5 locked and only unpark <strong>Lucid 3</strong> + buy <strong>Lucid 2 (50K)</strong>. Everything stays at a uniform 1.0x copier size while you stack L1 payouts #2–4 and bring L2 &amp; L3 to their first payouts ($12,000 cumulative extracted).</li>
+                            <li><strong>Phase 3 — Buy L4–5 &amp; Multi-Firm Scale:</strong> Once L2 &amp; L3 complete their 1st payouts, buy <strong>Lucid 4 &amp; 5</strong> from banked profits. Passing L4–5 unlocks <strong>Tradeify 1–4</strong>, followed by <strong>Alpha 1–3</strong> and <strong>MFFU 1–3</strong>.</li>
                         </ul>
 
                         <h3>Multi-Firm Rules &amp; Sim Caps</h3>
                         <ul>
-                            <li><strong>LucidFlex (5 Accounts):</strong> Up to <strong>4 payouts per account</strong>, then retire to keep accounts out of live transition review (Lucid moves Flex accounts to live after payout 5).</li>
-                            <li><strong>Tradeify Select Flex (4 Accounts):</strong> Up to <strong>2 payouts per account</strong> (8 payouts total across the fleet), staying under both the 3-per-account and 10-total-payout live triggers.</li>
+                            <li><strong>LucidFlex (5 Accounts):</strong> Up to <strong>4 payouts per account</strong>, then retire to avoid automatic live transition after payout 5.</li>
+                            <li><strong>Tradeify Select Flex (4 Accounts):</strong> Up to <strong>2 payouts per account</strong> (8 payouts total), safely under both the 3-per-account and 10-total-payout live triggers.</li>
                             <li><strong>Alpha Advanced 50K (3 Accounts):</strong> 2 payouts on A1 ($30,000) and 1 payout each on A2 &amp; A3 ($30,000) for $60,000 total extraction.</li>
-                            <li><strong>MyFundedFutures Rapid (3 Accounts):</strong> Activated when L4–5 retire; steady $4,000/account ($12,000/cycle) withdrawals while keeping at least $2,400 buffer above the $100 lock.</li>
+                            <li><strong>MyFundedFutures Rapid (3 Accounts):</strong> Activated when L4–5 retire; $4,000/account ($12,000/cycle) withdrawals while keeping at least $2,400 buffer above the $100 lock.</li>
                         </ul>
                     </div>
                 </div>
@@ -767,13 +773,14 @@
 
         let config = {
             dailyPace: 400,
-            expandTiming: 'on_payout', // 'on_payout' | 'on_pass'
+            expandTiming: 'on_payout', // Phase 2 (L2 & L3): 'on_payout' | 'on_pass'
+            l45Trigger: 'l23_payout',  // Phase 3 (L4-5): 'l23_payout' | 'l1_payout2'
             lucidSize: 150,
             tradeifySize: 150,
             alphaBuyTiming: 'last'
         };
 
-        // --- FIREBASE CONFIGURATION (Fresh v2 paths for Dec 1 restart) ---
+        // --- FIREBASE CONFIGURATION ---
         const CONFIG = {
             FIREBASE: {
                 apiKey: "AIzaSyCQ4vHqGiv_yRkA0zZaaOU24gxhqBkxnv4",
@@ -812,6 +819,7 @@
             const data = snapshot.val();
             if (data && typeof data === 'object') {
                 config = { ...config, ...data };
+                if (!config.l45Trigger) config.l45Trigger = 'l23_payout';
                 calculateRoadmap();
             }
         });
@@ -833,6 +841,12 @@
 
         function updateExpandTiming(timing) {
             config.expandTiming = timing;
+            portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
+
+        function updateL45Trigger(trigger) {
+            config.l45Trigger = trigger;
             portfolioConfigRef.set(config);
             calculateRoadmap();
         }
@@ -896,7 +910,7 @@
                 acc.highEOD = acc.balance;
             }
             if (isFunded && acc.payouts > 0) {
-                acc.mll = 50100; // Locked at $50,100 after 1st payout
+                acc.mll = 50100;
             } else {
                 acc.mll = Math.min(50100, acc.highEOD - 2000);
             }
@@ -904,7 +918,7 @@
 
         function calculateRoadmap() {
             const pace = config.dailyPace || 400;
-            const paceRatio = pace / 400; // Scales 150K & Phase 2/3 multipliers cleanly
+            const l45Trig = config.l45Trigger || 'l23_payout';
 
             // Update Configuration Buttons UI
             document.getElementById('pace-285-btn').className = pace === 285 ? 'pill-btn active' : 'pill-btn';
@@ -913,6 +927,9 @@
 
             document.getElementById('exp-payout-btn').className = config.expandTiming === 'on_payout' ? 'pill-btn active' : 'pill-btn';
             document.getElementById('exp-pass-btn').className = config.expandTiming === 'on_pass' ? 'pill-btn active' : 'pill-btn';
+
+            document.getElementById('l45-l23-btn').className = l45Trig === 'l23_payout' ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('l45-l1p2-btn').className = l45Trig === 'l1_payout2' ? 'pill-btn active' : 'pill-btn';
 
             document.getElementById('lucid-50-btn').className = config.lucidSize === 50 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('lucid-150-btn').className = config.lucidSize === 150 ? 'pill-btn active' : 'pill-btn';
@@ -964,7 +981,6 @@
             let alphaWithdrawn = 0;
             let mffuWithdrawn = 0;
 
-            // Individual Account States (Starting Dec 1 Loadout)
             let L1 = {
                 active: true,
                 phase: 'eval',
@@ -978,7 +994,7 @@
             };
 
             let L3 = {
-                active: false, // Parked until Phase 2 expansion!
+                active: false, // Unparks in Phase 2 (with L2)
                 phase: 'eval',
                 balance: L3_START.balance,
                 highEOD: L3_START.highEOD,
@@ -990,7 +1006,7 @@
             };
 
             let L2 = {
-                active: false,
+                active: false, // Starts in Phase 2 (with L3)
                 phase: 'eval',
                 balance: 50000,
                 highEOD: 50000,
@@ -1000,6 +1016,7 @@
                 payouts: 0
             };
 
+            // L4-5 remain parked until Phase 3 (next round of payouts!)
             let L4_5 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
             let T1_4 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
             let A1 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
@@ -1007,7 +1024,6 @@
             let A3 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
             let M1_3 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
 
-            // Dynamic Size Rules (L4-5 & T1-4)
             let l45_eval_target = config.lucidSize === 50 ? 3000 : 9000;
             let l45_eval_mult = config.lucidSize === 50 ? 1.0 : 2.0;
             let l45_funded_mult = config.lucidSize === 50 ? 1.0 : 2.0;
@@ -1023,29 +1039,30 @@
 
             let firstPayoutOccurred = false;
             let toggleRowInjected = false;
-            let expansionTriggered = false;
+            let phase2Triggered = false; // Unlocks L2 & L3
+            let phase3Triggered = false; // Unlocks L4-5
 
-            // Live Loadout Snapshots (tracks up to last user-entered outcome)
             let hasLoggedDays = Object.keys(userOutcomes).length > 0;
             let lastLoggedIndex = hasLoggedDays ? Math.max(...Object.keys(userOutcomes).map(Number)) : -1;
 
             let liveL1 = { ...L1 };
             let liveL3 = { ...L3 };
             let l1PassDateStr = '—';
-            let l1PayoutDateStr = '—';
+            let phase2DateStr = '—';
+            let phase3DateStr = '—';
 
-            function triggerExpansion(milestoneArr) {
-                if (expansionTriggered) return;
-                expansionTriggered = true;
-                L3.active = true;
+            function triggerPhase2(milestoneArr) {
+                if (phase2Triggered) return;
+                phase2Triggered = true;
                 L2.active = true;
-                L4_5.active = true;
-                milestoneArr.push(`🚀 EXPAND: Unpark L3 + Buy L2, L4-5`);
+                L3.active = true;
+                phase2DateStr = formatShortDate(currentDate);
+                milestoneArr.push(`🚀 Phase 2: Buy L2 + Unpark L3 (50Ks)`);
             }
 
             while (
                 !(L1.payouts >= 4 && L2.payouts >= 4 && L3.payouts >= 4 && L4_5.payouts >= 4 && T1_4.payouts >= 2 && A1.payouts >= 2 && A2.payouts >= 1 && A3.payouts >= 1 && M1_3.payouts >= 4) &&
-                dayIndex < 300
+                dayIndex < 350
             ) {
                 while (!isTradingDay(currentDate)) {
                     currentDate.setDate(currentDate.getDate() + 1);
@@ -1060,7 +1077,6 @@
                 let milestones = [];
                 let payoutsRequested = [];
 
-                // Snapshots of active flags at start of day
                 let todayL1_active = L1.active && !L1.breached && L1.payouts < 4;
                 let todayL1_phase = L1.phase;
                 let todayL2_active = L2.active && L2.payouts < 4;
@@ -1080,7 +1096,7 @@
                 let todayM13_active = M1_3.active && M1_3.payouts < 4;
                 let todayM13_phase = M1_3.phase;
 
-                // 1. Process Lucid 1 (Focus Account)
+                // 1. Lucid 1
                 if (todayL1_active) {
                     if (todayL1_phase === 'eval') {
                         activeBadges += `<span class="badge badge-l1">L1 Ev</span> `;
@@ -1111,7 +1127,7 @@
                     }
                 }
 
-                // 2. Process Lucid 2
+                // 2. Lucid 2
                 if (todayL2_active) {
                     if (todayL2_phase === 'eval') {
                         activeBadges += `<span class="badge badge-l2">L2 Ev</span> `;
@@ -1130,7 +1146,7 @@
                     }
                 }
 
-                // 3. Process Lucid 3
+                // 3. Lucid 3
                 if (todayL3_active) {
                     if (todayL3_phase === 'eval') {
                         activeBadges += `<span class="badge badge-l3">L3 Ev</span> `;
@@ -1149,7 +1165,7 @@
                     }
                 }
 
-                // 4. Process Lucid 4-5
+                // 4. Lucid 4-5
                 if (todayL45_active) {
                     if (todayL45_phase === 'eval') {
                         activeBadges += `<span class="badge badge-l45">L4-5 Ev</span> `;
@@ -1167,7 +1183,7 @@
                     }
                 }
 
-                // 5. Process Tradeify 1-4
+                // 5. Tradeify 1-4
                 if (todayT14_active) {
                     if (todayT14_phase === 'eval') {
                         activeBadges += `<span class="badge badge-t14">T1-4 Ev</span> `;
@@ -1185,7 +1201,7 @@
                     }
                 }
 
-                // 6. Process Alpha 1-3
+                // 6. Alpha 1-3
                 if (todayA1_active) {
                     if (todayA1_phase === 'eval') {
                         activeBadges += `<span class="badge badge-a1">A1 Ev</span> `;
@@ -1237,7 +1253,7 @@
                     }
                 }
 
-                // 7. Process MFFU 1-3
+                // 7. MFFU 1-3
                 if (todayM13_active) {
                     if (todayM13_phase === 'eval') {
                         activeBadges += `<span class="badge badge-mff">M1-3 Ev</span> `;
@@ -1255,7 +1271,7 @@
 
                 // --- Evaluate Payout Triggers ---
 
-                // L1 Payout (50K Flex: 5 qualifying days + $4,000 funded profit -> $2,000 payout)
+                // L1 Payout
                 if (todayL1_phase === 'funded' && !L1.breached && L1.fundedDays >= 5 && L1.fundedProfit >= 4000) {
                     payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L1' });
                     L1.fundedProfit -= 2000;
@@ -1264,10 +1280,9 @@
                     L1.fundedDays = 0;
                     L1.payouts++;
                     if (L1.payouts === 1) {
-                        l1PayoutDateStr = formatShortDate(currentDate);
                         milestones.push(`✅ L1 1st Payout ($2,000)`);
                         if (config.expandTiming === 'on_payout') {
-                            triggerExpansion(milestones);
+                            triggerPhase2(milestones);
                         }
                     }
                     if (L1.payouts === 4) milestones.push(`L1 Retired`);
@@ -1293,6 +1308,19 @@
                     L3.fundedDays = 0;
                     L3.payouts++;
                     if (L3.payouts === 4) milestones.push(`L3 Retired`);
+                }
+
+                // Check Phase 3 Unlock (L4-5) after Phase 2 next round of payouts!
+                if (!phase3Triggered && phase2Triggered) {
+                    const readyForL45 = (l45Trig === 'l1_payout2')
+                        ? (L1.payouts >= 2)
+                        : (L2.payouts >= 1 && L3.payouts >= 1);
+                    if (readyForL45) {
+                        phase3Triggered = true;
+                        L4_5.active = true;
+                        phase3DateStr = formatShortDate(currentDate);
+                        milestones.push(`🔓 Phase 3: Buy L4-5 (${config.lucidSize}K)`);
+                    }
                 }
 
                 // L4-5 Payout
@@ -1397,7 +1425,7 @@
                     }
                 }
 
-                // MFFU 1-3 Payout Trigger (up to 4 payouts to complete roadmap cleanly)
+                // MFFU 1-3 Payout Trigger
                 if (todayM13_phase === 'funded' && M1_3.payouts < 4) {
                     if (M1_3.payouts === 0 && M1_3.fundedDays >= 11 && M1_3.profit >= 4400) {
                         payoutsRequested.push({ firm: 'mffu', amount: 2000 * 3, label: 'M1-3' });
@@ -1424,7 +1452,7 @@
                     l1PassDateStr = formatShortDate(currentDate);
                     milestones.push(`🎉 L1 PASSED!`);
                     if (config.expandTiming === 'on_pass') {
-                        triggerExpansion(milestones);
+                        triggerPhase2(milestones);
                     }
                 }
 
@@ -1499,13 +1527,11 @@
                     milestones.push(`M1-3 PASSED`);
                 }
 
-                // Snapshot live loadout at exact last logged day
                 if (dayIndex === lastLoggedIndex) {
                     liveL1 = { ...L1 };
                     liveL3 = { ...L3 };
                 }
 
-                // Compile payouts
                 let payoutText = '—';
                 let hasPayoutToday = payoutsRequested.length > 0;
                 if (hasPayoutToday) {
@@ -1558,7 +1584,7 @@
                 `;
 
                 if (hasPayoutToday && !toggleRowInjected) {
-                    let toggleLabel = futureRowsExpanded ? '📁 Click to Collapse Phase 2 Expansion Plan' : '📂 Click to Expand Phase 2 Expansion Plan (Post-1st Payout)';
+                    let toggleLabel = futureRowsExpanded ? '📁 Click to Collapse Phase 2 &amp; 3 Expansion Plan' : '📂 Click to Expand Phase 2 (L2 &amp; L3) &amp; Phase 3 (L4–5) Plan';
                     rowsHtml += `
                         <tr id="toggle-future-row">
                             <td colspan="7" style="text-align: center; cursor: pointer; background: rgba(59, 130, 246, 0.15); font-weight: bold; color: var(--link-color); padding: 10px; font-size: 11px;" onclick="toggleFutureRows()">
@@ -1593,7 +1619,7 @@
             document.getElementById('l3-live-bal').innerText = `$${liveL3.balance.toLocaleString()}`;
             if (!liveL3.active) {
                 document.getElementById('l3-stage-tag').innerText = 'PARKED';
-                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • Unlocks on Expansion`;
+                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • Unlocks on L1 1st Payout`;
             } else if (liveL3.phase === 'eval') {
                 const rem3 = Math.max(0, 53000 - liveL3.balance);
                 document.getElementById('l3-stage-tag').innerText = 'ACTIVE EVAL';
@@ -1603,7 +1629,8 @@
                 document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()}`;
             }
 
-            document.getElementById('p1-dates-main').innerText = `Pass: ${l1PassDateStr} • 1st Payout: ${l1PayoutDateStr}`;
+            document.getElementById('p1-dates-main').innerText = `L1 Pass: ${l1PassDateStr} • L2/L3: ${phase2DateStr}`;
+            document.getElementById('p1-dates-sub').innerText = `L4–5 Unlock: ${phase3DateStr} (${l45Trig === 'l23_payout' ? 'after L2 & L3 payouts' : 'after L1 2nd payout'})`;
             document.getElementById('hero-total-cash').innerText = `$${totalWithdrawn.toLocaleString()}`;
 
             // Update stats
@@ -1640,12 +1667,11 @@
             if (toggleBtn) {
                 const td = toggleBtn.querySelector('td');
                 if (td) {
-                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Phase 2 Expansion Plan' : '📂 Click to Expand Phase 2 Expansion Plan (Post-1st Payout)';
+                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Phase 2 & 3 Expansion Plan' : '📂 Click to Expand Phase 2 (L2 & L3) & Phase 3 (L4–5) Plan';
                 }
             }
         };
 
-        // Initial render before Firebase responds
         calculateRoadmap();
     </script>
 </body>
