@@ -65,7 +65,23 @@
         h1 { text-align: center; color: #fff; margin-bottom: 4px; font-size: 20px; }
         h2 { margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px; }
         h3 { text-align: center; color: var(--text-color); margin-top: 30px; margin-bottom: -5px; font-weight: 500;}
-        p.subtitle { text-align: center; font-style: italic; margin-top: 0; margin-bottom: 12px; color: var(--subtle-text); font-size: 11px; }
+        p.subtitle { text-align: center; font-style: italic; margin-top: 0; margin-bottom: 6px; color: var(--subtle-text); font-size: 11px; }
+
+        .sync-status-pill {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--green-text);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+        .sync-status-pill.off {
+            background: rgba(136, 136, 136, 0.15);
+            color: var(--subtle-text);
+            border-color: var(--border-color);
+        }
 
         /* Phase 1 Focus Loadout Strip */
         .focus-grid {
@@ -325,6 +341,18 @@
             background-color: var(--header-bg);
         }
 
+        .outcome-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .sync-tag {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--gold-text);
+            cursor: help;
+        }
+
         .outcome-input {
             background-color: var(--bg-color);
             border: 1px solid var(--border-color);
@@ -335,6 +363,10 @@
             font-family: inherit;
             font-size: 12px;
             color: var(--text-color);
+        }
+
+        .outcome-input.is-synced {
+            border-color: rgba(255, 215, 0, 0.45);
         }
 
         .outcome-input::placeholder {
@@ -513,6 +545,7 @@
         <header>
             <h1>Portfolio Tracker — Dec 1 Restart</h1>
             <p class="subtitle">L1 Solo ($2k Payout) → L2 &amp; L3 (50K Trio) → Next Payout Round → L4–5 &amp; Multi-Firm Scale</p>
+            <div id="sync-status-pill" class="sync-status-pill">⚡ Live Sync: Connecting to Journal...</div>
         </header>
 
         <!-- Phase 1 Live Loadout Status Strip -->
@@ -590,10 +623,17 @@
                     <!-- Config Settings Row -->
                     <div class="controls-grid">
                         <div class="config-group">
+                            <div class="config-label">Auto-Sync (Journal)</div>
+                            <div class="pill-container">
+                                <button id="sync-on-btn" class="pill-btn" onclick="updateAutoSync(true)">ON (Live)</button>
+                                <button id="sync-off-btn" class="pill-btn" onclick="updateAutoSync(false)">OFF (Manual)</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
                             <div class="config-label">1x Daily Win Pace (50K)</div>
                             <div class="pill-container">
                                 <button id="pace-285-btn" class="pill-btn" onclick="updatePace(285)">$285 (12W Pace)</button>
-                                <button id="pace-300-btn" class="pill-btn" onclick="updatePace(300)">$300</button>
+                                <button id="pace-300-btn" class="pill-btn" onclick="updatePace(300)">$300 (4c 2×2)</button>
                                 <button id="pace-400-btn" class="pill-btn" onclick="updatePace(400)">$400 (4 MNQ)</button>
                             </div>
                         </div>
@@ -634,7 +674,7 @@
                         </div>
                         <div class="config-group">
                             <div class="config-label">Data</div>
-                            <button class="reset-btn" onclick="resetAllOutcomes()">Reset Logged Days</button>
+                            <button class="reset-btn" onclick="resetAllOutcomes()">Clear Manual Overrides</button>
                         </div>
                     </div>
 
@@ -678,11 +718,11 @@
                             <div class="summary-title">Current Loadout &amp; Safety Runways</div>
                             <div class="summary-row">
                                 <span>Lucid 1 (Active Focus):</span>
-                                <span>Bal $49,584 <span style="color:#00e5ff;font-weight:bold;">(Buf $1,377)</span></span>
+                                <span id="summary-l1-bal">Bal $49,584 <span style="color:#00e5ff;font-weight:bold;">(Buf $1,377)</span></span>
                             </div>
                             <div class="summary-row">
                                 <span>Lucid 3 (Parked Backup):</span>
-                                <span>Bal $49,053 <span style="color:#df73ff;font-weight:bold;">(Buf $736)</span></span>
+                                <span id="summary-l3-bal">Bal $49,053 <span style="color:#df73ff;font-weight:bold;">(Buf $736)</span></span>
                             </div>
                             <div class="summary-row">
                                 <span>Lucid 4, 5 (<span id="drawdown-l-size">150K</span>):</span>
@@ -715,19 +755,12 @@
 
                     <!-- Strategy Guide & Explanation Box -->
                     <div class="guide-box">
-                        <h3>Dec 1 Phased Ramp (L1 → L2 &amp; L3 → Payouts → L4–5)</h3>
+                        <h3>Live Auto-Sync &amp; Dec 1 Phased Ramp</h3>
                         <ul>
-                            <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Trade <em>only</em> <strong>Lucid 1</strong> ($49,584, Buffer $1,377) until it passes ($53,000) and completes its <strong>1st payout ($2,000)</strong> at $54,000 funded. Keep <strong>Lucid 3</strong> ($49,053, Buffer $736) parked.</li>
-                            <li><strong>Phase 2 — 50K Trio (L1 Funded + L2 &amp; L3):</strong> After L1's 1st payout, keep L4–5 locked and only unpark <strong>Lucid 3</strong> + buy <strong>Lucid 2 (50K)</strong>. Everything stays at a uniform 1.0x copier size while you stack L1 payouts #2–4 and bring L2 &amp; L3 to their first payouts ($12,000 cumulative extracted).</li>
-                            <li><strong>Phase 3 — Buy L4–5 &amp; Multi-Firm Scale:</strong> Once L2 &amp; L3 complete their 1st payouts, buy <strong>Lucid 4 &amp; 5</strong> from banked profits. Passing L4–5 unlocks <strong>Tradeify 1–4</strong>, followed by <strong>Alpha 1–3</strong> and <strong>MFFU 1–3</strong>.</li>
-                        </ul>
-
-                        <h3>Multi-Firm Rules &amp; Sim Caps</h3>
-                        <ul>
-                            <li><strong>LucidFlex (5 Accounts):</strong> Up to <strong>4 payouts per account</strong>, then retire to avoid automatic live transition after payout 5.</li>
-                            <li><strong>Tradeify Select Flex (4 Accounts):</strong> Up to <strong>2 payouts per account</strong> (8 payouts total), safely under both the 3-per-account and 10-total-payout live triggers.</li>
-                            <li><strong>Alpha Advanced 50K (3 Accounts):</strong> 2 payouts on A1 ($30,000) and 1 payout each on A2 &amp; A3 ($30,000) for $60,000 total extraction.</li>
-                            <li><strong>MyFundedFutures Rapid (3 Accounts):</strong> Activated when L4–5 retire; $4,000/account ($12,000/cycle) withdrawals while keeping at least $2,400 buffer above the $100 lock.</li>
+                            <li><strong>Live Journal Auto-Sync:</strong> Directly reads <code>ts_completed_trades</code> and <code>funded_account_settings</code> from your Live Trade &amp; Journal Tracker using the same Perth 6:00 AM session rollover. Days with synced trades show a <strong>⚡</strong> tag. Typing a number manually overrides the sync; clearing the cell restores auto-sync.</li>
+                            <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Trade <em>only</em> <strong>Lucid 1</strong> until it passes ($53,000) and completes its <strong>1st payout ($2,000)</strong> at $54,000 funded. Keep <strong>Lucid 3</strong> parked.</li>
+                            <li><strong>Phase 2 — 50K Trio (L1 Funded + L2 &amp; L3):</strong> After L1's 1st payout, keep L4–5 locked and only unpark <strong>Lucid 3</strong> + buy <strong>Lucid 2 (50K)</strong>. Stay at 1.0x until L2 &amp; L3 hit their first payouts.</li>
+                            <li><strong>Phase 3 — Buy L4–5 &amp; Multi-Firm Scale:</strong> Once L2 &amp; L3 complete their 1st payouts, buy <strong>Lucid 4 &amp; 5</strong> from banked profits, then scale into <strong>Tradeify 1–4</strong>, <strong>Alpha 1–3</strong>, and <strong>MFFU 1–3</strong>.</li>
                         </ul>
                     </div>
                 </div>
@@ -740,8 +773,8 @@
                 <thead>
                     <tr>
                         <th style="width: 13%">Date</th>
-                        <th style="width: 12%">Outcome</th>
-                        <th style="width: 21%">Active</th>
+                        <th style="width: 13%">Outcome</th>
+                        <th style="width: 20%">Active</th>
                         <th style="width: 11%">Day P/L</th>
                         <th style="width: 25%">Milestone / Status</th>
                         <th style="width: 10%">Payout</th>
@@ -756,10 +789,13 @@
     <script>
         // Restart Date: Tuesday, December 1, 2026
         const START_DATE = new Date(2026, 11, 1);
+        const START_DATE_STR = "2026-12-01";
+        // Snapshot safety cutoff (Dec 2, 2026 23:59 AWST) so setTimestamp only filters pre-snapshot trades
+        const SNAPSHOT_CUTOFF_MS = new Date("2026-12-02T23:59:59+08:00").getTime();
 
-        // Initial Loadout (Dec 1, 2026)
-        const L1_START = { balance: 49584, highEOD: 50207, mll: 48207 };
-        const L3_START = { balance: 49053, highEOD: 50317, mll: 48317 };
+        // Fallback Initial Loadout (used if funded_account_settings isn't populated)
+        const DEFAULT_L1_START = { balance: 49584, highEOD: 50207, mll: 48207 };
+        const DEFAULT_L3_START = { balance: 49053, highEOD: 50317, mll: 48317 };
 
         // Major CME Full-Close Holidays
         const HOLIDAYS = new Set([
@@ -769,12 +805,16 @@
         ]);
 
         let userOutcomes = {};
+        let tsCompletedTradesData = {};
+        let fundedAccountSettings = {};
+        let syncedDailyByAcc = {}; // { "2026-12-02": { "Lucid 1": 296, ... } }
         let futureRowsExpanded = false;
 
         let config = {
+            autoSync: true,
             dailyPace: 400,
-            expandTiming: 'on_payout', // Phase 2 (L2 & L3): 'on_payout' | 'on_pass'
-            l45Trigger: 'l23_payout',  // Phase 3 (L4-5): 'l23_payout' | 'l1_payout2'
+            expandTiming: 'on_payout',
+            l45Trigger: 'l23_payout',
             lucidSize: 150,
             tradeifySize: 150,
             alphaBuyTiming: 'last'
@@ -799,6 +839,9 @@
         const database = firebase.database();
         const portfolioConfigRef = database.ref('portfolio_v2_config');
         const portfolioOutcomesRef = database.ref('portfolio_v2_outcomes');
+        // Live Sync Refs (Read-Only from Live Trade & Journal Tracker)
+        const tsCompletedTradesRef = database.ref('ts_completed_trades');
+        const fundedSettingsRef = database.ref('funded_account_settings');
 
         function toggleSection(id) {
             const section = document.getElementById(id);
@@ -814,11 +857,136 @@
             }
         }
 
+        // --- EXACT PERTH / CME SESSION DATE HELPERS (MATCHING JOURNAL TRACKER) ---
+        const PERTH_DATE_FORMATTER = (() => {
+            try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Perth', year: 'numeric', month: '2-digit', day: '2-digit' }); }
+            catch (e) { return null; }
+        })();
+
+        const PERTH_HOUR_FORMATTER = (() => {
+            try { return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric', hour12: false }); }
+            catch (e) { return null; }
+        })();
+
+        function getPerthDateString(date = new Date()) {
+            if (PERTH_DATE_FORMATTER) {
+                try { return PERTH_DATE_FORMATTER.format(date); } catch (e) {}
+            }
+            const perthTime = new Date(date.getTime() + (8 * 60 * 60 * 1000));
+            return perthTime.toISOString().split('T')[0];
+        }
+
+        function getSafeTimestamp(t, fieldPriority = 'closed_date') {
+            if (!t) return 0;
+            let dateVal = t[fieldPriority] || t.closed_date || t.date || 0;
+            if (typeof dateVal === 'string' && dateVal.includes(':') && !dateVal.includes('-') && !dateVal.includes('T')) {
+                const alt = (dateVal === t.date) ? t.closed_date : t.date;
+                const baseTs = (alt && typeof alt === 'number') ? alt : Date.now();
+                const parts = dateVal.trim().split(':');
+                if (parts.length >= 2) {
+                    const h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+                    if (!isNaN(h) && !isNaN(m)) {
+                        const d = new Date(baseTs);
+                        d.setHours(h, m, 0, 0);
+                        return d.getTime();
+                    }
+                }
+            }
+            if (typeof dateVal === 'number') return dateVal;
+            const parsed = new Date(dateVal).getTime();
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function getTradingDayString(closedTS, openedTS) {
+            if (!closedTS) return 'Unknown';
+            const closedDate = new Date(closedTS);
+            const openedDate = openedTS ? new Date(openedTS) : closedDate;
+
+            const getPerthHour = (d) => {
+                if (PERTH_HOUR_FORMATTER) {
+                    try { return parseInt(PERTH_HOUR_FORMATTER.format(d), 10); } catch (e) {}
+                }
+                return d.getHours();
+            };
+
+            const closedHour = getPerthHour(closedDate);
+            const openedHour = getPerthHour(openedDate);
+            const closedCalDay = getPerthDateString(closedDate);
+            const openedCalDay = getPerthDateString(openedDate);
+
+            if (closedHour < 6) {
+                if (openedCalDay === closedCalDay && openedHour >= 5) {
+                    return closedCalDay;
+                } else {
+                    const prevDay = new Date(closedDate);
+                    prevDay.setDate(prevDay.getDate() - 1);
+                    return getPerthDateString(prevDay);
+                }
+            }
+            return closedCalDay;
+        }
+
+        function getEvalAccount(trade) {
+            const acc = trade.evalAccount;
+            if (!acc || acc === 'Topstep' || acc === 'Lucid') return 'Lucid 1';
+            return acc;
+        }
+
+        function rebuildSyncedTrades() {
+            syncedDailyByAcc = {};
+            const l1Set = fundedAccountSettings['Lucid 1'] || {};
+            const l3Set = fundedAccountSettings['Lucid 3'] || {};
+
+            const getMinCloseTime = (acc) => {
+                const s = fundedAccountSettings[acc];
+                if (s && s.setTimestamp && s.setTimestamp <= SNAPSHOT_CUTOFF_MS) {
+                    return s.setTimestamp;
+                }
+                return 0;
+            };
+
+            const trades = Object.values(tsCompletedTradesData || {});
+            trades.forEach(t => {
+                if (!t || (!t.closed_date && !t.date)) return;
+                const closedTs = getSafeTimestamp(t, 'closed_date');
+                const openTs = getSafeTimestamp(t, 'date') || closedTs;
+                const dayStr = getTradingDayString(closedTs, openTs);
+                if (!dayStr || dayStr === 'Unknown' || dayStr < START_DATE_STR) return;
+
+                const acc = getEvalAccount(t);
+                const minTs = getMinCloseTime(acc);
+                if (minTs > 0 && closedTs <= minTs) return;
+
+                if (!syncedDailyByAcc[dayStr]) syncedDailyByAcc[dayStr] = {};
+                if (syncedDailyByAcc[dayStr][acc] === undefined) syncedDailyByAcc[dayStr][acc] = 0;
+                syncedDailyByAcc[dayStr][acc] += parseFloat(t.net_result || 0);
+            });
+
+            // Round cleanly to 2 decimals
+            Object.keys(syncedDailyByAcc).forEach(dayStr => {
+                Object.keys(syncedDailyByAcc[dayStr]).forEach(acc => {
+                    syncedDailyByAcc[dayStr][acc] = Math.round(syncedDailyByAcc[dayStr][acc] * 100) / 100;
+                });
+            });
+        }
+
+        function getInitialLoadout(accName, fallback) {
+            const s = fundedAccountSettings[accName];
+            if (s && s.manualBalance !== undefined && s.setTimestamp && s.setTimestamp <= SNAPSHOT_CUTOFF_MS) {
+                const bal = parseFloat(s.manualBalance);
+                const mll = s.manualMLL !== undefined ? parseFloat(s.manualMLL) : (bal - 2000);
+                const highEOD = Math.max(50000, mll + 2000);
+                return { balance: bal, mll: mll, highEOD: highEOD };
+            }
+            return { ...fallback };
+        }
+
         // --- FIREBASE LIVE SYNC LISTENERS ---
         portfolioConfigRef.on('value', (snapshot) => {
             const data = snapshot.val();
             if (data && typeof data === 'object') {
                 config = { ...config, ...data };
+                if (config.autoSync === undefined) config.autoSync = true;
                 if (!config.l45Trigger) config.l45Trigger = 'l23_payout';
                 calculateRoadmap();
             }
@@ -832,6 +1000,24 @@
             userOutcomes = data;
             calculateRoadmap();
         });
+
+        tsCompletedTradesRef.on('value', (snapshot) => {
+            tsCompletedTradesData = snapshot.val() || {};
+            rebuildSyncedTrades();
+            calculateRoadmap();
+        });
+
+        fundedSettingsRef.on('value', (snapshot) => {
+            fundedAccountSettings = snapshot.val() || {};
+            rebuildSyncedTrades();
+            calculateRoadmap();
+        });
+
+        function updateAutoSync(enabled) {
+            config.autoSync = enabled;
+            portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
 
         function updatePace(pace) {
             config.dailyPace = pace;
@@ -865,7 +1051,7 @@
         }
 
         function resetAllOutcomes() {
-            if (confirm("Clear all logged daily outcomes and reset back to Dec 1 projections?")) {
+            if (confirm("Clear all manual overrides? Synced days from your Journal will remain automatic.")) {
                 userOutcomes = {};
                 portfolioOutcomesRef.remove();
                 calculateRoadmap();
@@ -919,8 +1105,12 @@
         function calculateRoadmap() {
             const pace = config.dailyPace || 400;
             const l45Trig = config.l45Trigger || 'l23_payout';
+            const autoSyncOn = config.autoSync !== false;
 
             // Update Configuration Buttons UI
+            document.getElementById('sync-on-btn').className = autoSyncOn ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('sync-off-btn').className = !autoSyncOn ? 'pill-btn active' : 'pill-btn';
+
             document.getElementById('pace-285-btn').className = pace === 285 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('pace-300-btn').className = pace === 300 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('pace-400-btn').className = pace === 400 ? 'pill-btn active' : 'pill-btn';
@@ -966,6 +1156,13 @@
             document.getElementById('drawdown-t-mll').innerText = config.tradeifySize === 50 ? '$2,000' : '$4,500';
             document.getElementById('drawdown-t-runway').innerText = config.tradeifySize === 50 ? '20.0' : '22.5';
 
+            // Initial Starting Balances (synced from funded_account_settings if available)
+            const l1Init = getInitialLoadout('Lucid 1', DEFAULT_L1_START);
+            const l3Init = getInitialLoadout('Lucid 3', DEFAULT_L3_START);
+
+            document.getElementById('summary-l1-bal').innerHTML = `Bal $${Math.round(l1Init.balance).toLocaleString()} <span style="color:#00e5ff;font-weight:bold;">(Buf $${Math.round(l1Init.balance - l1Init.mll).toLocaleString()})</span>`;
+            document.getElementById('summary-l3-bal').innerHTML = `Bal $${Math.round(l3Init.balance).toLocaleString()} <span style="color:#df73ff;font-weight:bold;">(Buf $${Math.round(l3Init.balance - l3Init.mll).toLocaleString()})</span>`;
+
             // Setup Simulation State
             let currentDate = new Date(START_DATE);
             while (!isTradingDay(currentDate)) {
@@ -984,9 +1181,9 @@
             let L1 = {
                 active: true,
                 phase: 'eval',
-                balance: L1_START.balance,
-                highEOD: L1_START.highEOD,
-                mll: L1_START.mll,
+                balance: l1Init.balance,
+                highEOD: l1Init.highEOD,
+                mll: l1Init.mll,
                 fundedProfit: 0,
                 fundedDays: 0,
                 payouts: 0,
@@ -994,11 +1191,11 @@
             };
 
             let L3 = {
-                active: false, // Unparks in Phase 2 (with L2)
+                active: false,
                 phase: 'eval',
-                balance: L3_START.balance,
-                highEOD: L3_START.highEOD,
-                mll: L3_START.mll,
+                balance: l3Init.balance,
+                highEOD: l3Init.highEOD,
+                mll: l3Init.mll,
                 fundedProfit: 0,
                 fundedDays: 0,
                 payouts: 0,
@@ -1006,7 +1203,7 @@
             };
 
             let L2 = {
-                active: false, // Starts in Phase 2 (with L3)
+                active: false,
                 phase: 'eval',
                 balance: 50000,
                 highEOD: 50000,
@@ -1016,7 +1213,6 @@
                 payouts: 0
             };
 
-            // L4-5 remain parked until Phase 3 (next round of payouts!)
             let L4_5 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
             let T1_4 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0 };
             let A1 = { active: false, phase: 'eval', profit: 0, payouts: 0, fundedDays: 0, phaseLevel: 1 };
@@ -1039,17 +1235,15 @@
 
             let firstPayoutOccurred = false;
             let toggleRowInjected = false;
-            let phase2Triggered = false; // Unlocks L2 & L3
-            let phase3Triggered = false; // Unlocks L4-5
-
-            let hasLoggedDays = Object.keys(userOutcomes).length > 0;
-            let lastLoggedIndex = hasLoggedDays ? Math.max(...Object.keys(userOutcomes).map(Number)) : -1;
+            let phase2Triggered = false;
+            let phase3Triggered = false;
 
             let liveL1 = { ...L1 };
             let liveL3 = { ...L3 };
             let l1PassDateStr = '—';
             let phase2DateStr = '—';
             let phase3DateStr = '—';
+            let syncedDaysCount = 0;
 
             function triggerPhase2(milestoneArr) {
                 if (phase2Triggered) return;
@@ -1068,9 +1262,28 @@
                     currentDate.setDate(currentDate.getDate() + 1);
                 }
 
-                let storedOutcome = userOutcomes[dayIndex];
-                let isProjection = (storedOutcome === undefined || storedOutcome === null || storedOutcome === "");
-                let masterResult = isProjection ? pace : parseFloat(storedOutcome);
+                const dayKey = toDateKey(currentDate);
+                const manualVal = userOutcomes[dayIndex];
+                const hasManual = !(manualVal === undefined || manualVal === null || manualVal === "");
+
+                // Determine synced P/L from Live Trade & Journal Tracker (ts_completed_trades)
+                let syncedVal = undefined;
+                if (autoSyncOn && syncedDailyByAcc[dayKey]) {
+                    const dayMap = syncedDailyByAcc[dayKey];
+                    if (!phase2Triggered) {
+                        if (dayMap['Lucid 1'] !== undefined) syncedVal = dayMap['Lucid 1'];
+                    } else {
+                        if (dayMap['Lucid 1'] !== undefined) syncedVal = dayMap['Lucid 1'];
+                        else if (dayMap['Lucid 2'] !== undefined) syncedVal = dayMap['Lucid 2'];
+                        else if (dayMap['Lucid 3'] !== undefined) syncedVal = dayMap['Lucid 3'];
+                    }
+                }
+
+                const isSynced = !hasManual && syncedVal !== undefined;
+                const isProjection = !hasManual && !isSynced;
+                const masterResult = hasManual ? parseFloat(manualVal) : (isSynced ? syncedVal : pace);
+
+                if (isSynced) syncedDaysCount++;
 
                 let activeBadges = '';
                 let dailyProfit = 0;
@@ -1106,9 +1319,9 @@
                         let buf = L1.balance - L1.mll;
                         if (buf <= 0) {
                             L1.breached = true;
-                            milestones.push(`⚠️ L1 Breached ($${L1.balance.toLocaleString()})`);
+                            milestones.push(`⚠️ L1 Breached ($${Math.round(L1.balance).toLocaleString()})`);
                         } else {
-                            milestones.push(`L1 Bal: $${L1.balance.toLocaleString()} (Buf $${buf.toLocaleString()})`);
+                            milestones.push(`L1 Bal: $${Math.round(L1.balance).toLocaleString()} (Buf $${Math.round(buf).toLocaleString()})`);
                         }
                     } else if (todayL1_phase === 'funded') {
                         activeBadges += `<span class="badge badge-l1">L1 Fd</span> `;
@@ -1122,7 +1335,7 @@
                             L1.breached = true;
                             milestones.push(`⚠️ L1 Breached`);
                         } else {
-                            milestones.push(`L1 Fd: $${L1.fundedProfit.toLocaleString()} (D${L1.fundedDays}, Buf $${buf.toLocaleString()})`);
+                            milestones.push(`L1 Fd: $${Math.round(L1.fundedProfit).toLocaleString()} (D${L1.fundedDays}, Buf $${Math.round(buf).toLocaleString()})`);
                         }
                     }
                 }
@@ -1134,7 +1347,7 @@
                         L2.balance += masterResult;
                         dailyProfit += masterResult;
                         updateLucidEOD(L2, false);
-                        milestones.push(`L2 Ev: $${L2.balance.toLocaleString()}`);
+                        milestones.push(`L2 Ev: $${Math.round(L2.balance).toLocaleString()}`);
                     } else if (todayL2_phase === 'funded') {
                         activeBadges += `<span class="badge badge-l2">L2 Fd</span> `;
                         L2.balance += masterResult;
@@ -1142,7 +1355,7 @@
                         dailyProfit += masterResult;
                         if (masterResult >= 150) L2.fundedDays++;
                         updateLucidEOD(L2, true);
-                        milestones.push(`L2 Fd: D${L2.fundedDays} ($${L2.fundedProfit.toLocaleString()})`);
+                        milestones.push(`L2 Fd: D${L2.fundedDays} ($${Math.round(L2.fundedProfit).toLocaleString()})`);
                     }
                 }
 
@@ -1153,7 +1366,7 @@
                         L3.balance += masterResult;
                         dailyProfit += masterResult;
                         updateLucidEOD(L3, false);
-                        milestones.push(`L3 Ev: $${L3.balance.toLocaleString()}`);
+                        milestones.push(`L3 Ev: $${Math.round(L3.balance).toLocaleString()}`);
                     } else if (todayL3_phase === 'funded') {
                         activeBadges += `<span class="badge badge-l3">L3 Fd</span> `;
                         L3.balance += masterResult;
@@ -1161,7 +1374,7 @@
                         dailyProfit += masterResult;
                         if (masterResult >= 150) L3.fundedDays++;
                         updateLucidEOD(L3, true);
-                        milestones.push(`L3 Fd: D${L3.fundedDays} ($${L3.fundedProfit.toLocaleString()})`);
+                        milestones.push(`L3 Fd: D${L3.fundedDays} ($${Math.round(L3.fundedProfit).toLocaleString()})`);
                     }
                 }
 
@@ -1172,7 +1385,7 @@
                         let evalResult = masterResult * l45_eval_mult;
                         L4_5.profit += evalResult;
                         dailyProfit += evalResult * 2;
-                        milestones.push(`L4-5 Ev: $${L4_5.profit.toLocaleString()}`);
+                        milestones.push(`L4-5 Ev: $${Math.round(L4_5.profit).toLocaleString()}`);
                     } else if (todayL45_phase === 'funded') {
                         activeBadges += `<span class="badge badge-l45">L4-5 Fd</span> `;
                         let fundedResult = masterResult * l45_funded_mult;
@@ -1190,7 +1403,7 @@
                         let evalResult = masterResult * t14_eval_mult;
                         T1_4.profit += evalResult;
                         dailyProfit += evalResult * 4;
-                        milestones.push(`T1-4 Ev: $${T1_4.profit.toLocaleString()}`);
+                        milestones.push(`T1-4 Ev: $${Math.round(T1_4.profit).toLocaleString()}`);
                     } else if (todayT14_phase === 'funded') {
                         activeBadges += `<span class="badge badge-t14">T1-4 Fd</span> `;
                         let fundedResult = masterResult * t14_funded_mult;
@@ -1207,7 +1420,7 @@
                         activeBadges += `<span class="badge badge-a1">A1 Ev</span> `;
                         A1.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestones.push(`A1 Ev: $${A1.profit.toLocaleString()}`);
+                        milestones.push(`A1 Ev: $${Math.round(A1.profit).toLocaleString()}`);
                     } else if (todayA1_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a1">A1 Fd</span> `;
                         let mult = A1.payouts > 0 ? 2.0 : (A1.phaseLevel === 2 ? 2.0 : (A1.phaseLevel === 3 ? 3.0 : 1.0));
@@ -1224,7 +1437,7 @@
                         activeBadges += `<span class="badge badge-a2">A2 Ev</span> `;
                         A2.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestones.push(`A2 Ev: $${A2.profit.toLocaleString()}`);
+                        milestones.push(`A2 Ev: $${Math.round(A2.profit).toLocaleString()}`);
                     } else if (todayA2_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a2">A2 Fd</span> `;
                         let mult = A2.phaseLevel === 2 ? 2.0 : (A2.phaseLevel === 3 ? 3.0 : 1.0);
@@ -1241,7 +1454,7 @@
                         activeBadges += `<span class="badge badge-a3">A3 Ev</span> `;
                         A3.profit += masterResult;
                         dailyProfit += masterResult;
-                        milestones.push(`A3 Ev: $${A3.profit.toLocaleString()}`);
+                        milestones.push(`A3 Ev: $${Math.round(A3.profit).toLocaleString()}`);
                     } else if (todayA3_phase === 'funded') {
                         activeBadges += `<span class="badge badge-a3">A3 Fd</span> `;
                         let mult = A3.phaseLevel === 2 ? 2.0 : (A3.phaseLevel === 3 ? 3.0 : 1.0);
@@ -1259,7 +1472,7 @@
                         activeBadges += `<span class="badge badge-mff">M1-3 Ev</span> `;
                         M1_3.profit += masterResult;
                         dailyProfit += masterResult * 3;
-                        milestones.push(`M1-3 Ev: $${M1_3.profit.toLocaleString()}`);
+                        milestones.push(`M1-3 Ev: $${Math.round(M1_3.profit).toLocaleString()}`);
                     } else if (todayM13_phase === 'funded') {
                         activeBadges += `<span class="badge badge-mff">M1-3 Fd</span> `;
                         M1_3.profit += masterResult;
@@ -1270,8 +1483,6 @@
                 }
 
                 // --- Evaluate Payout Triggers ---
-
-                // L1 Payout
                 if (todayL1_phase === 'funded' && !L1.breached && L1.fundedDays >= 5 && L1.fundedProfit >= 4000) {
                     payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L1' });
                     L1.fundedProfit -= 2000;
@@ -1288,7 +1499,6 @@
                     if (L1.payouts === 4) milestones.push(`L1 Retired`);
                 }
 
-                // L2 Payout
                 if (todayL2_phase === 'funded' && L2.fundedDays >= 5 && L2.fundedProfit >= 4000) {
                     payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L2' });
                     L2.fundedProfit -= 2000;
@@ -1299,7 +1509,6 @@
                     if (L2.payouts === 4) milestones.push(`L2 Retired`);
                 }
 
-                // L3 Payout
                 if (todayL3_phase === 'funded' && !L3.breached && L3.fundedDays >= 5 && L3.fundedProfit >= 4000) {
                     payoutsRequested.push({ firm: 'lucid', amount: 2000, label: 'L3' });
                     L3.fundedProfit -= 2000;
@@ -1310,7 +1519,7 @@
                     if (L3.payouts === 4) milestones.push(`L3 Retired`);
                 }
 
-                // Check Phase 3 Unlock (L4-5) after Phase 2 next round of payouts!
+                // Check Phase 3 Unlock (L4-5)
                 if (!phase3Triggered && phase2Triggered) {
                     const readyForL45 = (l45Trig === 'l1_payout2')
                         ? (L1.payouts >= 2)
@@ -1356,7 +1565,7 @@
                     if (T1_4.payouts === 2) milestones.push(`T1-4 Retired`);
                 }
 
-                // Alpha 1 Payout Trigger
+                // Alpha 1-3 Payouts
                 if (todayA1_phase === 'funded' && A1.payouts < 2) {
                     if (A1.payouts === 0) {
                         if (A1.phaseLevel === 1 && A1.fundedDays >= 10 && A1.profit >= 4000) {
@@ -1387,7 +1596,6 @@
                     }
                 }
 
-                // Alpha 2 Payout Trigger
                 if (todayA2_phase === 'funded' && A2.payouts < 1) {
                     if (A2.phaseLevel === 1 && A2.fundedDays >= 10 && A2.profit >= 4000) {
                         A2.phaseLevel = 2;
@@ -1406,7 +1614,6 @@
                     }
                 }
 
-                // Alpha 3 Payout Trigger
                 if (todayA3_phase === 'funded' && A3.payouts < 1) {
                     if (A3.phaseLevel === 1 && A3.fundedDays >= 10 && A3.profit >= 4000) {
                         A3.phaseLevel = 2;
@@ -1425,7 +1632,7 @@
                     }
                 }
 
-                // MFFU 1-3 Payout Trigger
+                // MFFU 1-3 Payouts
                 if (todayM13_phase === 'funded' && M1_3.payouts < 4) {
                     if (M1_3.payouts === 0 && M1_3.fundedDays >= 11 && M1_3.profit >= 4400) {
                         payoutsRequested.push({ firm: 'mffu', amount: 2000 * 3, label: 'M1-3' });
@@ -1527,7 +1734,8 @@
                     milestones.push(`M1-3 PASSED`);
                 }
 
-                if (dayIndex === lastLoggedIndex) {
+                // Update Live Loadout Snapshots whenever a real (manual or synced) day is processed
+                if (!isProjection) {
                     liveL1 = { ...L1 };
                     liveL3 = { ...L3 };
                 }
@@ -1557,6 +1765,10 @@
                 else if (masterResult === 0) outcomeClass = 'text-neutral';
 
                 let displayVal = isProjection ? '' : masterResult;
+                let syncBadge = isSynced ? `<span class="sync-tag" title="Auto-synced from Live Trade & Journal Tracker (ts_completed_trades)">⚡</span>` : '';
+                let formattedDayPL = dailyProfit >= 0
+                    ? '+$' + Math.round(dailyProfit).toLocaleString()
+                    : '-$' + Math.abs(Math.round(dailyProfit)).toLocaleString();
 
                 let rowStyle = "";
                 let rowClass = "";
@@ -1569,14 +1781,18 @@
                     <tr ${rowClass} ${rowStyle}>
                         <td><strong>${formatDate(currentDate)}</strong></td>
                         <td>
-                            <input type="number" 
-                                   class="outcome-input ${inputColorClass}" 
-                                   value="${displayVal}" 
-                                   placeholder="— (+${pace})" 
-                                   onchange="changeOutcome(${dayIndex}, this.value)" />
+                            <div class="outcome-wrap">
+                                <input type="number" 
+                                       step="any"
+                                       class="outcome-input ${inputColorClass} ${isSynced ? 'is-synced' : ''}" 
+                                       value="${displayVal}" 
+                                       placeholder="— (+${pace})" 
+                                       onchange="changeOutcome(${dayIndex}, this.value)" />
+                                ${syncBadge}
+                            </div>
                         </td>
                         <td>${activeBadges || '<span class="text-neutral">—</span>'}</td>
-                        <td class="${outcomeClass}">${(dailyProfit >= 0 ? '+$' + dailyProfit.toLocaleString() : '-$' + Math.abs(dailyProfit).toLocaleString())}</td>
+                        <td class="${outcomeClass}">${formattedDayPL}</td>
                         <td>${milestones.join(' • ')}</td>
                         <td class="text-win">${payoutText}</td>
                         <td class="text-extracted"><strong>$${totalWithdrawn.toLocaleString()}</strong></td>
@@ -1600,33 +1816,43 @@
                 dayIndex++;
             }
 
+            // Update Sync Status Pill
+            const syncPill = document.getElementById('sync-status-pill');
+            if (autoSyncOn) {
+                syncPill.className = 'sync-status-pill';
+                syncPill.innerText = `⚡ Live Sync ON • ${syncedDaysCount} day(s) auto-filled from ts_completed_trades`;
+            } else {
+                syncPill.className = 'sync-status-pill off';
+                syncPill.innerText = `Live Sync OFF (Manual Mode)`;
+            }
+
             // Update Top Focus Cards
             const l1Buf = liveL1.balance - liveL1.mll;
-            document.getElementById('l1-live-bal').innerText = `$${liveL1.balance.toLocaleString()}`;
+            document.getElementById('l1-live-bal').innerText = `$${Math.round(liveL1.balance).toLocaleString()}`;
             if (liveL1.phase === 'eval') {
                 const rem = Math.max(0, 53000 - liveL1.balance);
                 const winsLeft = Math.ceil(rem / pace);
                 document.getElementById('l1-stage-tag').innerText = 'EVAL';
-                document.getElementById('l1-live-meta').innerText = `MLL: $${liveL1.mll.toLocaleString()} • Buf: $${l1Buf.toLocaleString()} • ${winsLeft}W to Pass ($${rem.toLocaleString()})`;
+                document.getElementById('l1-live-meta').innerText = `MLL: $${Math.round(liveL1.mll).toLocaleString()} • Buf: $${Math.round(l1Buf).toLocaleString()} • ${winsLeft}W to Pass ($${Math.round(rem).toLocaleString()})`;
             } else {
                 const remPay = Math.max(0, 4000 - liveL1.fundedProfit);
                 const daysLeft = Math.max(0, Math.max(5 - liveL1.fundedDays, Math.ceil(remPay / pace)));
                 document.getElementById('l1-stage-tag').innerText = `FUNDED (${liveL1.payouts}/4)`;
-                document.getElementById('l1-live-meta').innerText = `MLL: $${liveL1.mll.toLocaleString()} • Buf: $${l1Buf.toLocaleString()} • ${daysLeft}D to $2k Payout`;
+                document.getElementById('l1-live-meta').innerText = `MLL: $${Math.round(liveL1.mll).toLocaleString()} • Buf: $${Math.round(l1Buf).toLocaleString()} • ${daysLeft}D to $2k Payout`;
             }
 
             const l3Buf = liveL3.balance - liveL3.mll;
-            document.getElementById('l3-live-bal').innerText = `$${liveL3.balance.toLocaleString()}`;
+            document.getElementById('l3-live-bal').innerText = `$${Math.round(liveL3.balance).toLocaleString()}`;
             if (!liveL3.active) {
                 document.getElementById('l3-stage-tag').innerText = 'PARKED';
-                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • Unlocks on L1 1st Payout`;
+                document.getElementById('l3-live-meta').innerText = `MLL: $${Math.round(liveL3.mll).toLocaleString()} • Buf: $${Math.round(l3Buf).toLocaleString()} • Unlocks on L1 1st Payout`;
             } else if (liveL3.phase === 'eval') {
                 const rem3 = Math.max(0, 53000 - liveL3.balance);
                 document.getElementById('l3-stage-tag').innerText = 'ACTIVE EVAL';
-                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()} • ${Math.ceil(rem3 / pace)}W to Pass`;
+                document.getElementById('l3-live-meta').innerText = `MLL: $${Math.round(liveL3.mll).toLocaleString()} • Buf: $${Math.round(l3Buf).toLocaleString()} • ${Math.ceil(rem3 / pace)}W to Pass`;
             } else {
                 document.getElementById('l3-stage-tag').innerText = `FUNDED (${liveL3.payouts}/4)`;
-                document.getElementById('l3-live-meta').innerText = `MLL: $${liveL3.mll.toLocaleString()} • Buf: $${l3Buf.toLocaleString()}`;
+                document.getElementById('l3-live-meta').innerText = `MLL: $${Math.round(liveL3.mll).toLocaleString()} • Buf: $${Math.round(l3Buf).toLocaleString()}`;
             }
 
             document.getElementById('p1-dates-main').innerText = `L1 Pass: ${l1PassDateStr} • L2/L3: ${phase2DateStr}`;
