@@ -82,6 +82,11 @@
             color: var(--subtle-text);
             border-color: var(--border-color);
         }
+        .sync-debug-line {
+            font-size: 10px;
+            color: var(--subtle-text);
+            margin-top: 4px;
+        }
 
         /* Phase 1 Focus Loadout Strip */
         .focus-grid {
@@ -546,6 +551,7 @@
             <h1>Portfolio Tracker — Dec 1 Restart</h1>
             <p class="subtitle">L1 Solo ($2k Payout) → L2 &amp; L3 (50K Trio) → Next Payout Round → L4–5 &amp; Multi-Firm Scale</p>
             <div id="sync-status-pill" class="sync-status-pill">⚡ Live Sync: Connecting to Journal...</div>
+            <div id="sync-debug-line" class="sync-debug-line"></div>
         </header>
 
         <!-- Phase 1 Live Loadout Status Strip -->
@@ -627,6 +633,13 @@
                             <div class="pill-container">
                                 <button id="sync-on-btn" class="pill-btn" onclick="updateAutoSync(true)">ON (Live)</button>
                                 <button id="sync-off-btn" class="pill-btn" onclick="updateAutoSync(false)">OFF (Manual)</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
+                            <div class="config-label">Phase 1 Sync Source</div>
+                            <div class="pill-container">
+                                <button id="src-l1-btn" class="pill-btn" onclick="updateSyncSource('l1')">Lucid 1 Only</button>
+                                <button id="src-any-btn" class="pill-btn" onclick="updateSyncSource('any')">L1 → Any Lucid</button>
                             </div>
                         </div>
                         <div class="config-group">
@@ -757,7 +770,7 @@
                     <div class="guide-box">
                         <h3>Live Auto-Sync &amp; Dec 1 Phased Ramp</h3>
                         <ul>
-                            <li><strong>Live Journal Auto-Sync:</strong> Directly reads <code>ts_completed_trades</code> and <code>funded_account_settings</code> from your Live Trade &amp; Journal Tracker using the same Perth 6:00 AM session rollover. Days with synced trades show a <strong>⚡</strong> tag. Typing a number manually overrides the sync; clearing the cell restores auto-sync.</li>
+                            <li><strong>Live Journal Auto-Sync:</strong> Reads <code>ts_completed_trades</code> and <code>funded_account_settings</code> from your Live Trade &amp; Journal Tracker using Perth 6:00 AM session rollover. Days with synced trades show a <strong>⚡</strong> tag. Typing manually overrides the sync; clearing the cell restores auto-sync.</li>
                             <li><strong>Phase 1 — Solo Focus on Lucid 1:</strong> Trade <em>only</em> <strong>Lucid 1</strong> until it passes ($53,000) and completes its <strong>1st payout ($2,000)</strong> at $54,000 funded. Keep <strong>Lucid 3</strong> parked.</li>
                             <li><strong>Phase 2 — 50K Trio (L1 Funded + L2 &amp; L3):</strong> After L1's 1st payout, keep L4–5 locked and only unpark <strong>Lucid 3</strong> + buy <strong>Lucid 2 (50K)</strong>. Stay at 1.0x until L2 &amp; L3 hit their first payouts.</li>
                             <li><strong>Phase 3 — Buy L4–5 &amp; Multi-Firm Scale:</strong> Once L2 &amp; L3 complete their 1st payouts, buy <strong>Lucid 4 &amp; 5</strong> from banked profits, then scale into <strong>Tradeify 1–4</strong>, <strong>Alpha 1–3</strong>, and <strong>MFFU 1–3</strong>.</li>
@@ -790,28 +803,28 @@
         // Restart Date: Tuesday, December 1, 2026
         const START_DATE = new Date(2026, 11, 1);
         const START_DATE_STR = "2026-12-01";
-        // Snapshot safety cutoff (Dec 2, 2026 23:59 AWST) so setTimestamp only filters pre-snapshot trades
         const SNAPSHOT_CUTOFF_MS = new Date("2026-12-02T23:59:59+08:00").getTime();
 
-        // Fallback Initial Loadout (used if funded_account_settings isn't populated)
         const DEFAULT_L1_START = { balance: 49584, highEOD: 50207, mll: 48207 };
         const DEFAULT_L3_START = { balance: 49053, highEOD: 50317, mll: 48317 };
 
-        // Major CME Full-Close Holidays
         const HOLIDAYS = new Set([
-            "2026-12-25", // Christmas Day
-            "2027-01-01", // New Year's Day
-            "2027-03-26"  // Good Friday
+            "2026-12-25",
+            "2027-01-01",
+            "2027-03-26"
         ]);
 
         let userOutcomes = {};
         let tsCompletedTradesData = {};
         let fundedAccountSettings = {};
-        let syncedDailyByAcc = {}; // { "2026-12-02": { "Lucid 1": 296, ... } }
+        let syncedDailyByAcc = {};   // { "YYYY-MM-DD": { "Lucid 1": 296, ... } }
+        let preSnapshotSumByAcc = {}; // { "Lucid 1": sum of Dec 1+ trades <= setTimestamp }
+        let recentJournalPreview = []; // Diagnostic preview of latest journal days
         let futureRowsExpanded = false;
 
         let config = {
             autoSync: true,
+            syncSource: 'l1', // 'l1' | 'any'
             dailyPace: 400,
             expandTiming: 'on_payout',
             l45Trigger: 'l23_payout',
@@ -839,7 +852,6 @@
         const database = firebase.database();
         const portfolioConfigRef = database.ref('portfolio_v2_config');
         const portfolioOutcomesRef = database.ref('portfolio_v2_outcomes');
-        // Live Sync Refs (Read-Only from Live Trade & Journal Tracker)
         const tsCompletedTradesRef = database.ref('ts_completed_trades');
         const fundedSettingsRef = database.ref('funded_account_settings');
 
@@ -857,14 +869,14 @@
             }
         }
 
-        // --- EXACT PERTH / CME SESSION DATE HELPERS (MATCHING JOURNAL TRACKER) ---
+        // --- EXACT PERTH / CME SESSION DATE HELPERS ---
         const PERTH_DATE_FORMATTER = (() => {
             try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Perth', year: 'numeric', month: '2-digit', day: '2-digit' }); }
             catch (e) { return null; }
         })();
 
         const PERTH_HOUR_FORMATTER = (() => {
-            try { return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric', hour12: false }); }
+            try { return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Perth', hour: 'numeric', hourCycle: 'h23' }); }
             catch (e) { return null; }
         })();
 
@@ -904,7 +916,7 @@
 
             const getPerthHour = (d) => {
                 if (PERTH_HOUR_FORMATTER) {
-                    try { return parseInt(PERTH_HOUR_FORMATTER.format(d), 10); } catch (e) {}
+                    try { return parseInt(PERTH_HOUR_FORMATTER.format(d), 10) % 24; } catch (e) {}
                 }
                 return d.getHours();
             };
@@ -934,10 +946,10 @@
 
         function rebuildSyncedTrades() {
             syncedDailyByAcc = {};
-            const l1Set = fundedAccountSettings['Lucid 1'] || {};
-            const l3Set = fundedAccountSettings['Lucid 3'] || {};
+            preSnapshotSumByAcc = {};
+            const allDaysMap = {};
 
-            const getMinCloseTime = (acc) => {
+            const getSnapTs = (acc) => {
                 const s = fundedAccountSettings[acc];
                 if (s && s.setTimestamp && s.setTimestamp <= SNAPSHOT_CUTOFF_MS) {
                     return s.setTimestamp;
@@ -951,34 +963,56 @@
                 const closedTs = getSafeTimestamp(t, 'closed_date');
                 const openTs = getSafeTimestamp(t, 'date') || closedTs;
                 const dayStr = getTradingDayString(closedTs, openTs);
-                if (!dayStr || dayStr === 'Unknown' || dayStr < START_DATE_STR) return;
+                if (!dayStr || dayStr === 'Unknown') return;
 
                 const acc = getEvalAccount(t);
-                const minTs = getMinCloseTime(acc);
-                if (minTs > 0 && closedTs <= minTs) return;
+                const net = parseFloat(t.net_result || 0);
 
-                if (!syncedDailyByAcc[dayStr]) syncedDailyByAcc[dayStr] = {};
-                if (syncedDailyByAcc[dayStr][acc] === undefined) syncedDailyByAcc[dayStr][acc] = 0;
-                syncedDailyByAcc[dayStr][acc] += parseFloat(t.net_result || 0);
+                if (!allDaysMap[dayStr]) allDaysMap[dayStr] = {};
+                allDaysMap[dayStr][acc] = (allDaysMap[dayStr][acc] || 0) + net;
+
+                // Include ALL trades on or after Dec 1, 2026 in the table rows
+                if (dayStr >= START_DATE_STR) {
+                    if (!syncedDailyByAcc[dayStr]) syncedDailyByAcc[dayStr] = {};
+                    syncedDailyByAcc[dayStr][acc] = (syncedDailyByAcc[dayStr][acc] || 0) + net;
+
+                    // Track portion already baked into manualBalance snapshot so we don't double-count
+                    const snapTs = getSnapTs(acc);
+                    if (snapTs > 0 && closedTs <= snapTs) {
+                        preSnapshotSumByAcc[acc] = (preSnapshotSumByAcc[acc] || 0) + net;
+                    }
+                }
             });
 
-            // Round cleanly to 2 decimals
             Object.keys(syncedDailyByAcc).forEach(dayStr => {
                 Object.keys(syncedDailyByAcc[dayStr]).forEach(acc => {
                     syncedDailyByAcc[dayStr][acc] = Math.round(syncedDailyByAcc[dayStr][acc] * 100) / 100;
                 });
+            });
+
+            // Build diagnostic preview of top 3 most recent journal days
+            const sortedAllDays = Object.keys(allDaysMap).sort((a, b) => b.localeCompare(a)).slice(0, 3);
+            recentJournalPreview = sortedAllDays.map(d => {
+                const parts = Object.entries(allDaysMap[d]).map(([a, v]) => {
+                    const rv = Math.round(v * 100) / 100;
+                    return `${a}: ${rv >= 0 ? '+' : '-'}$${Math.abs(rv)}`;
+                });
+                return `${d} (${parts.join(', ')})`;
             });
         }
 
         function getInitialLoadout(accName, fallback) {
             const s = fundedAccountSettings[accName];
             if (s && s.manualBalance !== undefined && s.setTimestamp && s.setTimestamp <= SNAPSHOT_CUTOFF_MS) {
-                const bal = parseFloat(s.manualBalance);
-                const mll = s.manualMLL !== undefined ? parseFloat(s.manualMLL) : (bal - 2000);
-                const highEOD = Math.max(50000, mll + 2000);
-                return { balance: bal, mll: mll, highEOD: highEOD };
+                const snapBal = parseFloat(s.manualBalance);
+                const snapMll = s.manualMLL !== undefined ? parseFloat(s.manualMLL) : (snapBal - 2000);
+                // Subtract any Dec 1+ trades that occurred before setTimestamp so adding them back in the Dec 1+ table lands at the exact snapBal
+                const preSnap = preSnapshotSumByAcc[accName] || 0;
+                const startBal = snapBal - preSnap;
+                const highEOD = Math.max(50000, snapMll + 2000);
+                return { balance: startBal, mll: snapMll, highEOD: highEOD, liveSnapBal: snapBal, liveSnapMll: snapMll };
             }
-            return { ...fallback };
+            return { ...fallback, liveSnapBal: fallback.balance, liveSnapMll: fallback.mll };
         }
 
         // --- FIREBASE LIVE SYNC LISTENERS ---
@@ -987,6 +1021,7 @@
             if (data && typeof data === 'object') {
                 config = { ...config, ...data };
                 if (config.autoSync === undefined) config.autoSync = true;
+                if (!config.syncSource) config.syncSource = 'l1';
                 if (!config.l45Trigger) config.l45Trigger = 'l23_payout';
                 calculateRoadmap();
             }
@@ -1015,6 +1050,12 @@
 
         function updateAutoSync(enabled) {
             config.autoSync = enabled;
+            portfolioConfigRef.set(config);
+            calculateRoadmap();
+        }
+
+        function updateSyncSource(src) {
+            config.syncSource = src;
             portfolioConfigRef.set(config);
             calculateRoadmap();
         }
@@ -1106,10 +1147,14 @@
             const pace = config.dailyPace || 400;
             const l45Trig = config.l45Trigger || 'l23_payout';
             const autoSyncOn = config.autoSync !== false;
+            const syncSource = config.syncSource || 'l1';
 
             // Update Configuration Buttons UI
             document.getElementById('sync-on-btn').className = autoSyncOn ? 'pill-btn active' : 'pill-btn';
             document.getElementById('sync-off-btn').className = !autoSyncOn ? 'pill-btn active' : 'pill-btn';
+
+            document.getElementById('src-l1-btn').className = syncSource === 'l1' ? 'pill-btn active' : 'pill-btn';
+            document.getElementById('src-any-btn').className = syncSource === 'any' ? 'pill-btn active' : 'pill-btn';
 
             document.getElementById('pace-285-btn').className = pace === 285 ? 'pill-btn active' : 'pill-btn';
             document.getElementById('pace-300-btn').className = pace === 300 ? 'pill-btn active' : 'pill-btn';
@@ -1156,14 +1201,12 @@
             document.getElementById('drawdown-t-mll').innerText = config.tradeifySize === 50 ? '$2,000' : '$4,500';
             document.getElementById('drawdown-t-runway').innerText = config.tradeifySize === 50 ? '20.0' : '22.5';
 
-            // Initial Starting Balances (synced from funded_account_settings if available)
             const l1Init = getInitialLoadout('Lucid 1', DEFAULT_L1_START);
             const l3Init = getInitialLoadout('Lucid 3', DEFAULT_L3_START);
 
-            document.getElementById('summary-l1-bal').innerHTML = `Bal $${Math.round(l1Init.balance).toLocaleString()} <span style="color:#00e5ff;font-weight:bold;">(Buf $${Math.round(l1Init.balance - l1Init.mll).toLocaleString()})</span>`;
-            document.getElementById('summary-l3-bal').innerHTML = `Bal $${Math.round(l3Init.balance).toLocaleString()} <span style="color:#df73ff;font-weight:bold;">(Buf $${Math.round(l3Init.balance - l3Init.mll).toLocaleString()})</span>`;
+            document.getElementById('summary-l1-bal').innerHTML = `Bal $${Math.round(l1Init.liveSnapBal).toLocaleString()} <span style="color:#00e5ff;font-weight:bold;">(Buf $${Math.round(l1Init.liveSnapBal - l1Init.liveSnapMll).toLocaleString()})</span>`;
+            document.getElementById('summary-l3-bal').innerHTML = `Bal $${Math.round(l3Init.liveSnapBal).toLocaleString()} <span style="color:#df73ff;font-weight:bold;">(Buf $${Math.round(l3Init.liveSnapBal - l3Init.liveSnapMll).toLocaleString()})</span>`;
 
-            // Setup Simulation State
             let currentDate = new Date(START_DATE);
             while (!isTradingDay(currentDate)) {
                 currentDate.setDate(currentDate.getDate() + 1);
@@ -1238,8 +1281,8 @@
             let phase2Triggered = false;
             let phase3Triggered = false;
 
-            let liveL1 = { ...L1 };
-            let liveL3 = { ...L3 };
+            let liveL1 = { ...L1, balance: l1Init.liveSnapBal, mll: l1Init.liveSnapMll };
+            let liveL3 = { ...L3, balance: l3Init.liveSnapBal, mll: l3Init.liveSnapMll };
             let l1PassDateStr = '—';
             let phase2DateStr = '—';
             let phase3DateStr = '—';
@@ -1266,16 +1309,31 @@
                 const manualVal = userOutcomes[dayIndex];
                 const hasManual = !(manualVal === undefined || manualVal === null || manualVal === "");
 
-                // Determine synced P/L from Live Trade & Journal Tracker (ts_completed_trades)
                 let syncedVal = undefined;
+                let syncedAccLabel = '';
                 if (autoSyncOn && syncedDailyByAcc[dayKey]) {
                     const dayMap = syncedDailyByAcc[dayKey];
-                    if (!phase2Triggered) {
-                        if (dayMap['Lucid 1'] !== undefined) syncedVal = dayMap['Lucid 1'];
+                    if (!phase2Triggered && syncSource === 'l1') {
+                        if (dayMap['Lucid 1'] !== undefined) {
+                            syncedVal = dayMap['Lucid 1'];
+                            syncedAccLabel = 'Lucid 1';
+                        }
                     } else {
-                        if (dayMap['Lucid 1'] !== undefined) syncedVal = dayMap['Lucid 1'];
-                        else if (dayMap['Lucid 2'] !== undefined) syncedVal = dayMap['Lucid 2'];
-                        else if (dayMap['Lucid 3'] !== undefined) syncedVal = dayMap['Lucid 3'];
+                        const priority = ['Lucid 1', 'Lucid 2', 'Lucid 3', 'Lucid 6', 'Lucid 5', 'Lucid 4 - scalp'];
+                        for (const pAcc of priority) {
+                            if (dayMap[pAcc] !== undefined) {
+                                syncedVal = dayMap[pAcc];
+                                syncedAccLabel = pAcc;
+                                break;
+                            }
+                        }
+                        if (syncedVal === undefined) {
+                            const anyKey = Object.keys(dayMap)[0];
+                            if (anyKey) {
+                                syncedVal = dayMap[anyKey];
+                                syncedAccLabel = anyKey;
+                            }
+                        }
                     }
                 }
 
@@ -1519,7 +1577,6 @@
                     if (L3.payouts === 4) milestones.push(`L3 Retired`);
                 }
 
-                // Check Phase 3 Unlock (L4-5)
                 if (!phase3Triggered && phase2Triggered) {
                     const readyForL45 = (l45Trig === 'l1_payout2')
                         ? (L1.payouts >= 2)
@@ -1532,7 +1589,6 @@
                     }
                 }
 
-                // L4-5 Payout
                 let l45_req_days = L4_5.payouts === 0 ? Math.max(5, Math.ceil((l45_payout_profit / (pace * l45_funded_mult)))) : 5;
                 let l45_req_profit = l45_payout_profit * 2;
                 if (todayL45_phase === 'funded' && L4_5.fundedDays >= l45_req_days && L4_5.profit >= l45_req_profit) {
@@ -1554,7 +1610,6 @@
                     }
                 }
 
-                // Tradeify Payout
                 let t14_req_days = T1_4.payouts === 0 ? (config.tradeifySize === 50 ? 10 : 13) : (config.tradeifySize === 50 ? 10 : 6);
                 let t14_req_profit = t14_payout_profit * 4;
                 if (todayT14_phase === 'funded' && T1_4.fundedDays >= t14_req_days && T1_4.profit >= t14_req_profit) {
@@ -1565,7 +1620,6 @@
                     if (T1_4.payouts === 2) milestones.push(`T1-4 Retired`);
                 }
 
-                // Alpha 1-3 Payouts
                 if (todayA1_phase === 'funded' && A1.payouts < 2) {
                     if (A1.payouts === 0) {
                         if (A1.phaseLevel === 1 && A1.fundedDays >= 10 && A1.profit >= 4000) {
@@ -1632,7 +1686,6 @@
                     }
                 }
 
-                // MFFU 1-3 Payouts
                 if (todayM13_phase === 'funded' && M1_3.payouts < 4) {
                     if (M1_3.payouts === 0 && M1_3.fundedDays >= 11 && M1_3.profit >= 4400) {
                         payoutsRequested.push({ firm: 'mffu', amount: 2000 * 3, label: 'M1-3' });
@@ -1734,7 +1787,6 @@
                     milestones.push(`M1-3 PASSED`);
                 }
 
-                // Update Live Loadout Snapshots whenever a real (manual or synced) day is processed
                 if (!isProjection) {
                     liveL1 = { ...L1 };
                     liveL3 = { ...L3 };
@@ -1765,7 +1817,7 @@
                 else if (masterResult === 0) outcomeClass = 'text-neutral';
 
                 let displayVal = isProjection ? '' : masterResult;
-                let syncBadge = isSynced ? `<span class="sync-tag" title="Auto-synced from Live Trade & Journal Tracker (ts_completed_trades)">⚡</span>` : '';
+                let syncBadge = isSynced ? `<span class="sync-tag" title="Auto-synced from ${syncedAccLabel} in ts_completed_trades">⚡</span>` : '';
                 let formattedDayPL = dailyProfit >= 0
                     ? '+$' + Math.round(dailyProfit).toLocaleString()
                     : '-$' + Math.abs(Math.round(dailyProfit)).toLocaleString();
@@ -1816,14 +1868,19 @@
                 dayIndex++;
             }
 
-            // Update Sync Status Pill
+            // Update Sync Status Pill & Diagnostic Preview
             const syncPill = document.getElementById('sync-status-pill');
+            const syncDebug = document.getElementById('sync-debug-line');
             if (autoSyncOn) {
                 syncPill.className = 'sync-status-pill';
                 syncPill.innerText = `⚡ Live Sync ON • ${syncedDaysCount} day(s) auto-filled from ts_completed_trades`;
+                syncDebug.innerText = recentJournalPreview.length > 0
+                    ? `Latest in Journal: ${recentJournalPreview.join(' • ')}`
+                    : 'No trades found in ts_completed_trades yet.';
             } else {
                 syncPill.className = 'sync-status-pill off';
                 syncPill.innerText = `Live Sync OFF (Manual Mode)`;
+                syncDebug.innerText = '';
             }
 
             // Update Top Focus Cards
@@ -1893,7 +1950,7 @@
             if (toggleBtn) {
                 const td = toggleBtn.querySelector('td');
                 if (td) {
-                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Phase 2 & 3 Expansion Plan' : '📂 Click to Expand Phase 2 (L2 & L3) & Phase 3 (L4–5) Plan';
+                    td.innerText = futureRowsExpanded ? '📁 Click to Collapse Phase 2 & 3 Expansion Plan' : '📂 Click to Expand Phase 2 (L2 & 3) & Phase 3 (L4–5) Plan';
                 }
             }
         };
